@@ -182,7 +182,7 @@ body.simple #vc:not(:empty){margin-top:14px}
 /* 재는 자리 사진·단면: 도면 아래에 함께, 누르면 크게 */
 button#pic{display:grid;position:relative;margin:0 8px 16px 16px;padding:0;border:0;background:#fff;min-height:0;place-items:center;overflow:hidden}button#pic[hidden],body:not(.simple) #pic{display:none!important}
 #pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#pic span{position:absolute;right:0;bottom:0;background:#111;color:#fff;font-size:15px;padding:6px 12px}
-body.simple.pic #left{grid-template-rows:minmax(0,1.15fr) minmax(0,1fr)}body.simple.pic.zoom #left{grid-template-rows:minmax(0,1fr)}body.simple.pic.zoom #plan{display:none}
+body.simple.pic #left{grid-template-rows:minmax(0,1fr) minmax(0,1.35fr)}body.simple.pic.zoom #left{grid-template-rows:minmax(0,1fr)}body.simple.pic.zoom #plan{display:none}
 @media(max-width:760px){body.simple.pic #left{grid-template-rows:minmax(0,1fr);grid-template-columns:1fr 1fr}body.simple.pic.zoom #left{grid-template-columns:1fr}button#pic{margin:0 8px 0 0}#pic span{font-size:13px;padding:4px 8px}}
 </style></head><body>
 <header><select id="proj" aria-label="현장 고르기"></select><button id="prep">준비</button><button id="menu">현장 설정</button><button id="snd" aria-pressed="true">소리 켜짐</button><button id="bt" class="go">레이저 연결</button><button id="mm" aria-haspopup="dialog">메뉴</button><i id="logo" role="img" aria-label="422WORKS"></i></header>
@@ -245,12 +245,12 @@ const nextEmpty=(from=0)=>{const a=P().items,k=a.findIndex(i=>i.n===from);return
 /* 축척을 모르는 그림(ref '그림'): 이미 잰 다른 번호의 mm/픽셀 가운데값으로 예상값을 계산 */
 /* 재는 법: from = 대는 곳, to = 쏘는 곳, tip = 주의. 없으면 종류에 맞는 기본 문구. 선은 from -> to 방향 */
 const flat=i=>!i.p||(i.p[0]===i.p[2]&&i.p[1]===i.p[3]);
-function how(i){if(i.from||i.to)return[i.from||'빨간 네모 쪽 면',i.to||'화살표 쪽 면',i.tip||''];const t=i.label||'',H=/높이|보 밑/.test(t);
+function how(i){if(i.pic&&!S.prep)return['빨간 선 시작','빨간 선 끝',i.tip||''];if(i.from||i.to)return[i.from||'빨간 네모 쪽 면',i.to||'화살표 쪽 면',i.tip||''];const t=i.label||'',H=/높이|보 밑/.test(t);
   if(H)return['바닥에 세워서',/보 밑/.test(t)?'바로 위 보 밑면':/천장/.test(t)||t==='높이'?'바로 위 천장':'바로 위 끝 면',''];
   if(i.out)return['한쪽 겉면','반대쪽 겉면',i.tip||''];
   if(P().room)return i.n===1?['왼쪽 벽','오른쪽 벽','']:['앞쪽 벽','맞은편 벽',''];
   return flat(i)?null:['그림의 빨간 네모 쪽 면','그림의 화살표 쪽 면','']}
-const spk=i=>{const h=(i.from||i.to)&&how(i);return`${i.n}번 ${i.label||''}`+(h?i.tape?`. ${h[0]}부터 ${h[1]}까지`:`. ${h[0]}에 대고, ${h[1]} 쪽으로`:'')};
+const spk=i=>{if(i.pic)return`${i.n}번, 사진의 빨간 선만큼 재세요`;const h=(i.from||i.to)&&how(i);return`${i.n}번 ${i.label||''}`+(h?i.tape?`. ${h[0]}부터 ${h[1]}까지`:`. ${h[0]}에 대고, ${h[1]} 쪽으로`:'')};
 const len=i=>i.p?Math.hypot(i.p[2]-i.p[0],i.p[3]-i.p[1]):0;
 const est=i=>{const L=len(i);if(P().ref!=='그림'||L<8)return;const a=P().items.filter(x=>x!==i&&has(x)&&!x.tape&&!x.out&&len(x)>=40).map(x=>x.mm/len(x)).sort((x,y)=>x-y),m=a.length>>1;return a.length?Math.round(L*(a.length%2?a[m]:(a[m-1]+a[m])/2)/10)*10:undefined};
 const sc=i=>i.scan>0?i.scan:est(i);
