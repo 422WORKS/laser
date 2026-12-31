@@ -109,6 +109,18 @@ dialog button.go,dialog button.on{box-shadow:inset 0 0 0 1px #111}
 #sayb{border-left:1px solid var(--line)}
 #foot button+button{border-left:1px solid var(--line)}
 @media(min-width:761px){header select,header button{min-height:68px}#logo{width:139px;height:52px;margin:0 20px 0 24px}}
+/* 누르는 단추는 검정: 현장에서 바로 보이게. 바탕과 숫자는 그대로 흰 바탕·검정 */
+button.on,button.go,#act>button,#act>#sim,#tools button,#foot button{background:#111;color:#fff;border:1px solid #111;font-weight:700}
+button.on:active,button.go:active,#act>button:active,#tools button:active,#foot button:active{background:#555}
+#act>button:disabled{background:#fff;color:#767676;border-color:#bdbdbd}
+#act{gap:8px;padding:10px 12px}#act>#sim{border-bottom:1px solid #111}
+#sayf{gap:8px;border-top:0}#say{border:1px solid #111;padding:8px 14px}#sayb{border:1px solid #111}
+#sayp{border-top:0;padding:2px 2px 0}
+#tools{gap:8px;padding:10px 12px}
+#foot{gap:8px;padding:10px 12px}#foot button{border:1px solid #111}
+#bt.on{background:#fff;color:#111;border-color:transparent;border-right:1px solid var(--line)}
+header button.on,header button.go{border:0;border-right:1px solid var(--line)}
+@media(max-width:760px){#act,body.simple #act{gap:6px;padding:8px 10px}#tools,#foot{gap:6px;padding:8px 10px}#act>button,body.simple #act>button{min-height:44px}#foot button,#tools button{min-height:46px}}
 </style></head><body>
 <header><select id="proj" aria-label="현장 고르기"></select><button id="prep">준비</button><button id="menu">현장 설정</button><button id="snd" aria-pressed="true">소리 켜짐</button><button id="bt" class="go">레이저 연결</button><i id="logo" role="img" aria-label="422WORKS"></i></header>
 <main>
