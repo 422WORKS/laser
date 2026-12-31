@@ -121,12 +121,63 @@ button.on:active,button.go:active,#act>button:active,#tools button:active,#foot 
 #bt.on{background:#fff;color:#111;border-color:transparent;border-right:1px solid var(--line)}
 header button.on,header button.go{border:0;border-right:1px solid var(--line)}
 @media(max-width:760px){#act,body.simple #act{gap:6px;padding:8px 10px}#tools,#foot{gap:6px;padding:8px 10px}#act>button,body.simple #act>button{min-height:44px}#foot button,#tools button{min-height:46px}}
+/* ===== 재는 화면(simple): 번호 하나, 값 하나, 단추 세 개 ===== */
+#mm,#bar,#vc,#done{display:none}
+body.simple #prep,body.simple #snd,body.simple #kind{display:none}
+body.simple #mm,body.simple #bar{display:block}body.simple #vc:not(:empty),body.simple.end #done{display:block}
+body.simple header{border-bottom:0}
+body.simple header select,body.simple header button{border-right:0}
+body.simple #mm{font-weight:700}
+body.simple #bt.on,body.simple header #bt{font-weight:700;background:#fff;color:#111;border-color:transparent}
+body.simple #plan{border:0;margin:0 8px 8px 16px}
+body.simple #right{border-left:0;grid-template-rows:auto auto auto 1fr;padding:0 28px 20px 12px}
+body.simple #now{border-bottom:0;padding:0;gap:0 20px}
+#bar{height:6px;background:#e6e6e4;margin:6px 0 20px}#bar i{display:block;height:100%;background:#111}
+body.simple #nl{align-self:end}body.simple #nm{align-self:start;margin-top:4px}
+body.simple #ray{margin:20px 4px 16px}
+#vc{grid-column:1/-1;font-size:17px;color:var(--sub);margin-bottom:6px}
+body.simple #last{min-height:0;margin-top:6px;font-size:17px}body.simple #last:empty{display:none}
+body.simple #act{border-bottom:0;padding:22px 0 0;gap:10px}
+body.simple #act>#bt{grid-column:1/-1;min-height:76px;font-size:22px;background:#111;color:#fff;border:1px solid #111}
+body.simple #act>#sim{min-height:60px}
+body.simple #act>#undo,body.simple #act>#skip,body.simple #act>#man{background:#fff;color:#111;border:1px solid #111;min-height:60px;font-size:18px}
+body.simple #act>button:disabled{color:#767676!important;border-color:#c9c9c9!important}
+body.simple #sayf{display:none}body.simple #sayf.tape{display:grid}
+body.simple #act>#man.lit{background:#111;color:#fff}
+body.simple #foot{display:none}body.simple.end #foot{display:grid;border:0;padding:20px 0 0}body.simple.end #foot button{min-height:76px;font-size:22px}
+body.simple.end #right{grid-template-rows:auto auto auto 1fr}body.simple.end #foot{grid-row:2}body.simple.end #act{grid-row:3}body.simple.end #list{grid-row:4}
+body.simple.end #ray{display:none}
+body.simple #list{margin-top:20px;border-top:1px solid #111}
+body.simple .r{border-bottom-color:#e6e6e4;padding:0;min-height:52px;grid-template-columns:40px 1fr auto}
+body.simple .r b{text-align:left}body.simple .r small:not(.bad),body.simple .tag{display:none}
+body.simple .r.cur{background:none}body.simple .r.cur b{color:var(--ray)}
+#mb{display:grid;margin:-8px 0 0}#mb button{border:0;border-bottom:1px solid var(--line);min-height:60px;padding:0;text-align:left;font-size:18px;display:flex;justify-content:space-between;align-items:center;gap:12px}#mb button span{color:var(--sub);font-size:16px}
+@media(min-width:761px){header select,header button{min-height:76px}#logo{width:166px;height:62px;margin:0 28px 0 16px}
+body.simple #nn{font-size:150px}body.simple #nl{font-size:34px}body.simple #val{font-size:104px}}
+@media(max-width:760px){
+body.simple header{display:grid;grid-template-columns:1fr auto auto;position:relative;align-items:center}
+body.simple #logo{position:static;grid-column:1;grid-row:1;width:112px;height:42px;margin:10px 16px 4px}
+body.simple #bt:not(#act #bt){grid-column:2;grid-row:1}body.simple #mm{grid-column:3;grid-row:1;padding:0 16px}
+body.simple header select{grid-column:1/-1;grid-row:2;border:0;min-height:44px;padding:0 40px 0 16px;background-position:right 18px center}
+body.simple main{grid-template-rows:34% 66%}body.simple #plan{margin:0 8px}
+body.simple #right{border-top:0;padding:4px 16px 12px}#bar{margin:4px 0 10px}
+body.simple #nn{font-size:76px}body.simple #nl{font-size:22px}body.simple #nm{font-size:15px}body.simple #val{font-size:60px}#vc{font-size:15px;margin-bottom:2px}
+body.simple #ray{margin:12px 4px 10px}body.simple #act{padding:14px 0 0;gap:8px}body.simple #act>#bt{min-height:60px;font-size:19px}body.simple #act>#undo,body.simple #act>#skip,body.simple #act>#man,body.simple #act>#sim{min-height:52px;font-size:16px}
+body.simple #list{margin-top:12px}}
+body.typing.simple #nn{font-size:56px!important}body.typing.simple #vc,body.typing.simple #val{display:none!important}body.typing.simple #act>#bt,body.typing.simple #act>#sim{display:none}
+body.simple #act>#undo,body.simple #act>#skip,body.simple #act>#man{background:#111;color:#fff}
+body.simple #act>button:disabled{background:#fff!important}
+body.simple #act>#man.lit{box-shadow:inset 0 0 0 3px #111,inset 0 0 0 5px #fff}
+body.simple.end #nn,body.simple.end #skip,body.simple.end #man,body.simple.end #sim{display:none}
+body.simple.end #nl,body.simple.end #nm{grid-column:1/-1}body.simple.end #now>div:nth-of-type(3){grid-column:1/-1}body.simple.end #vc{margin-top:24px}
+body.simple.end #act>#undo{grid-column:1/-1}
+@media(min-width:761px){body.simple header select{flex:0 1 auto;width:auto;margin-right:auto}}
 </style></head><body>
-<header><select id="proj" aria-label="현장 고르기"></select><button id="prep">준비</button><button id="menu">현장 설정</button><button id="snd" aria-pressed="true">소리 켜짐</button><button id="bt" class="go">레이저 연결</button><i id="logo" role="img" aria-label="422WORKS"></i></header>
+<header><select id="proj" aria-label="현장 고르기"></select><button id="prep">준비</button><button id="menu">현장 설정</button><button id="snd" aria-pressed="true">소리 켜짐</button><button id="bt" class="go">레이저 연결</button><button id="mm" aria-haspopup="dialog">메뉴</button><i id="logo" role="img" aria-label="422WORKS"></i></header>
 <main>
 <section id="left"><div id="plan"><svg id="svg" aria-label="평면도와 번호"></svg></div>
 <div id="tools"><button id="mode">번호 놓기</button><button id="imgb">평면도 넣기</button><button id="sumb">합계 대조</button></div></section>
-<section id="right"><div id="now" aria-live="polite"><div id="nn"></div><div><div id="nl"></div><div id="nm"></div></div><button id="kind"></button><div id="ray"></div><div id="val"></div><div id="last"></div></div>
+<section id="right"><div id="now" aria-live="polite"><div id="bar" style="grid-column:1/-1" role="progressbar" aria-label="잰 번호"><i></i></div><div id="nn"></div><div><div id="nl"></div><div id="nm"></div></div><button id="kind"></button><div id="ray"></div><div id="vc"></div><div id="val"></div><div id="last"></div></div>
 <div id="act"><button id="sim" class="go" style="grid-column:1/-1" hidden>연습 측정 (레이저 버튼 대신)</button><button id="undo">되돌리기</button><button id="skip">건너뛰기</button><button id="man">줄자로 재기</button><form id="sayf"><input id="say" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="숫자 말하기 또는 적기"><button id="sayb" class="on">넣기</button><div id="sayp"></div></form></div>
 <div id="list"></div>
 <div id="foot"><button id="copy" class="on">결과 복사</button><button id="more">가져오기·저장</button></div></section>
@@ -198,7 +249,7 @@ function sumCheck(s){const a=s.parts.map(item),t=s.total?item(s.total):{mm:s.exp
 /* 소리: 결과와 다음 번호를 읽어 줌 */
 let ac;function beep(ok){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?1200:300;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.09:.4))}catch(e){}}
 function say(t){if(!S.sound||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
-function last(t,bad,v=''){$('val').textContent=v;$('last').textContent=t;$('last').className=bad?'bad':''}
+function last(t,bad,v='',c=''){$('val').textContent=v;$('vc').textContent=c;$('last').textContent=t;$('last').className=bad?'bad':''}
 
 function record(mm,src,to=sel,quiet=false){
   const i=item(to);if(!i){beep(false);last(`${f0(mm)} 받음. 넣을 번호가 없어 저장하지 않았습니다`,true);say('넣을 번호가 없습니다');return}
@@ -207,7 +258,7 @@ function record(mm,src,to=sel,quiet=false){
   const p=pct(i),w=[];if(off(i))w.push(`${ref()} ${sc(i)}과 ${p.toFixed(1)}% 다름`);
   for(const s of P().sums)if(s.total===i.n||s.parts.includes(i.n)){const c=sumCheck(s);if(c.bad)w.push(`합계가 ${f0(Math.abs(c.d))}mm 안 맞음`)}
   if(to===sel)sel=nextEmpty(i.n);const nx=item(sel);
-  last(`${i.n}번 ${fr(i)} 저장 (잰 값 ${f1(i.mm)}${i.out?', 돌출물 올림':''})${w.length?' · '+w.join(' · '):''}`,w.length,fr(i));if(quiet)return save(),draw();beep(!w.length);
+  last(S.prep?`${i.n}번 ${fr(i)} 저장 (잰 값 ${f1(i.mm)}${i.out?', 돌출물 올림':''})${w.length?' · '+w.join(' · '):''}`:w.join(' · '),w.length,fr(i),`방금 잰 값 · ${i.n}번 ${i.label||''}`);if(quiet)return save(),draw();beep(!w.length);
   const rd=fr(i),raw=String(+f1(i.mm));
   say(`${i.n}번 ${src==='줄자'&&raw!==rd?`${raw}, ${i.out?'올림':'내림'} ${rd}`:rd}. ${w.length?(off(i)?ref()+'과 다릅니다. ':'')+(w.some(x=>x.startsWith('합계'))?'합계가 안 맞습니다. ':''):''}${nx?`다음 ${nx.n}번 ${nx.label}${nx.tape?', 줄자로 재세요':''}`:'모두 끝났습니다'}`);
   save();draw()}
@@ -230,23 +281,23 @@ async function drawPlan(){const p=P(),src=await getImg(p.id);if(p!==P())return;c
   const lines=sv('g',{}),marks=sv('g',{});let top=null;
   for(const i of p.items){const q0=geo?geo.pos[i.n]:i.p;if(!q0)continue;const [a,c,d,e]=q0,cur=i.n===sel,done=has(i),bad=off(i),col=cur?'#e1251b':bad?'#a85f00':done?'#111':'#777';const g=sv('g',{'data-n':i.n,style:'cursor:pointer'}),ln=sv('g',{'data-n':i.n});
     if(a!==d||c!==e){ln.append(sv('line',{x1:a,y1:c,x2:d,y2:e,stroke:'#fff','stroke-width':(cur?9:6)*k}),sv('line',{x1:a,y1:c,x2:d,y2:e,stroke:col,'stroke-width':(cur?5:2.5)*k}));for(const q of[[a,c],[d,e]])ln.append(sv('circle',{cx:q[0],cy:q[1],r:4*k,fill:col}))}
-    const x=(a+d)/2,y=(c+e)/2,r=(cur?21:16)*k;g.append(sv('circle',{cx:x,cy:y,r:24*k,fill:'transparent'}),i.out?sv('rect',{x:x-r,y:y-r,width:2*r,height:2*r,fill:'#fff',stroke:col,'stroke-width':(cur?4:2.5)*k}):sv('circle',{cx:x,cy:y,r,fill:'#fff',stroke:col,'stroke-width':(cur?4:done?3:2)*k}),sv('text',{x,y:y+r*.36,'text-anchor':'middle','font-size':r*1.05,'font-weight':700,fill:'#111'},String(i.n)));
-    if(done)g.append(sv('text',{x,y:y+r+15*k,'text-anchor':'middle','font-size':14*k,'font-weight':700,fill:col,stroke:'#fff','stroke-width':4*k,'paint-order':'stroke'},fr(i)));
+    const x=(a+d)/2,y=(c+e)/2;if(!S.prep&&!cur){g.append(sv('circle',{cx:x,cy:y,r:24*k,fill:'transparent'}));if(done){const v=a===d&&c!==e;g.append(sv('text',{x,y:y+6*k,'text-anchor':'middle','font-size':17*k,'font-weight':700,fill:bad?'#a85f00':'#111',stroke:'#fff','stroke-width':8*k,'paint-order':'stroke',...(v?{transform:`rotate(-90 ${x} ${y})`}:{})},fr(i)))}else{ln.replaceChildren();g.append(sv('circle',{cx:x,cy:y,r:13*k,fill:'#fff',stroke:'#b4b4b4','stroke-width':1.5*k}),sv('text',{x,y:y+5*k,'text-anchor':'middle','font-size':13*k,fill:'#5c5c5c'},String(i.n)))}}else{const r=(cur?21:16)*k;g.append(sv('circle',{cx:x,cy:y,r:24*k,fill:'transparent'}),i.out?sv('rect',{x:x-r,y:y-r,width:2*r,height:2*r,fill:'#fff',stroke:col,'stroke-width':(cur?4:2.5)*k}):sv('circle',{cx:x,cy:y,r,fill:'#fff',stroke:col,'stroke-width':(cur?4:done?3:2)*k}),sv('text',{x,y:y+r*.36,'text-anchor':'middle','font-size':r*1.05,'font-weight':700,fill:'#111'},String(i.n)));
+    if(done)g.append(sv('text',{x,y:y+r+15*k,'text-anchor':'middle','font-size':14*k,'font-weight':700,fill:col,stroke:'#fff','stroke-width':4*k,'paint-order':'stroke'},fr(i)));}
     lines.append(ln);cur?top=g:marks.append(g)}
   s.append(lines,marks);if(top)s.append(top)}
 function draw(){const p=P();if(sel!==null&&!item(sel))sel=nextEmpty();
   $('proj').replaceChildren(...S.projects.map(q=>el('option',{value:q.id,textContent:q.name,selected:q===p})));
   const i=item(sel),left=p.items.filter(x=>!has(x)).length;
   $('nn').textContent=i?i.n:p.items.length?'끝':'–';$('nl').textContent=i?(i.label||'이름 없음'):p.items.length?(left?`건너뛴 번호 ${left}개가 남았습니다`:'모두 쟀습니다'):'먼저 번호를 놓으세요';
-  $('nm').textContent=i?(has(i)?`지금 값 ${fr(i)} · 다시 재면 바뀝니다`:`${i.tape?'줄자로 재서 말하거나 적으세요':'레이저 버튼을 누르세요'}${sc(i)?` · ${ref()} 약 ${sc(i)}`:ref()==='그림'&&len(i)>=40&&!p.items.some(has)?' · 이 값으로 그림 크기를 맞춥니다':''}`):p.items.length?'결과 복사를 누르세요':'위의 준비를 누르고 번호를 넣으세요';
+  $('nm').textContent=i?(has(i)?`지금 값 ${fr(i)} · 다시 재면 바뀝니다`:`${i.tape?'줄자로 재서 말하거나 적으세요':S.prep||p.id==='practice'||$('bt').className==='on'?'레이저 버튼을 누르세요':'레이저를 먼저 연결하세요'}${sc(i)?` · ${ref()} 약 ${sc(i)}`:ref()==='그림'&&len(i)>=40&&!p.items.some(has)?' · 이 값으로 그림 크기를 맞춥니다':''}`):p.items.length?'결과 복사를 누르세요':S.prep?'번호 놓기를 누르세요':'메뉴에서 번호·도면 편집을 누르세요';
   $('kind').hidden=!i;if(i){$('kind').textContent=i.out?'튀어나온 물체 · 올림':'빈 공간 · 내림';$('kind').className=i.out?'out':'';$('kind').setAttribute('aria-pressed',!!i.out)}
   $('list').replaceChildren(...(p.items.length?[]:[el('div',{className:'empty',textContent:'잰 치수가 여기에 쌓입니다. 준비된 목록이 있으면 가져오기·저장에서 붙여 넣으세요.'})]),
    ...p.sums.map((s,x)=>{const c=sumCheck(s);return el('div',{className:'sum'+(c.bad?' bad':'')},el('span',{textContent:`${sumName(s)} `+(c.ready?(c.bad?`${f0(Math.abs(c.d))}mm 차이, ${s.walls?'치수나 벽 두께를 확인하세요':'다시 재세요'}`:`맞음 (차이 ${f0(Math.abs(c.d))}mm)`):'아직 덜 잼')}),el('button',{textContent:'삭제',onclick(){snap();p.sums.splice(x,1);save();draw()}}))}),
    ...p.items.map(i=>{const q=pct(i),r=el('div',{className:'r'+(i.n===sel?' cur':'')},el('b',{textContent:i.n}),el('div',{},el('span',{textContent:i.label||'이름 없음'}),...(i.out?[el('span',{className:'tag',textContent:'돌출물 올림'})]:[]),...(i.tape?[el('span',{className:'tag t',textContent:'줄자'})]:[]),el('small',{className:off(i)?'bad':'',textContent:[has(i)?`${/수동|줄자/.test(i.src)?'줄자':'잰 값'} ${f1(i.mm)}`:i.skip?'건너뜀':'',q!==null?`${ref()} ${sc(i)}, ${q.toFixed(1)}% 차이`:sc(i)?`${ref()} 약 ${sc(i)}`:''].filter(Boolean).join(' · ')})),el('span',{className:'v',textContent:has(i)?fr(i):'–'}),el('button',{textContent:'편집','aria-label':`${i.n}번 편집`,onclick(e){e.stopPropagation();edit(i)}}));r.addEventListener('click',()=>pick(i.n));return r}));
   const c=$('list').querySelector('.cur');if(c){const L=$('list'),t=c.offsetTop-L.offsetTop;if(t<L.scrollTop||t+60>L.scrollTop+L.clientHeight)L.scrollTop=Math.max(0,t-60)}
-  $('man').textContent=i?.tape?'레이저로 재기':'줄자로 재기';$('sayf').className=$('now').className=i?.tape?'tape':'';$('say').placeholder=i?.tape?`${i.n}번 숫자 말하기·적기`:'예: 253 또는 9번 253';
+  $('man').textContent=i?.tape?'레이저로 재기':S.prep?'줄자로 재기':'직접 입력';$('sayf').className=$('now').className=i?.tape?'tape':'';$('say').placeholder=i?.tape?`${i.n}번 숫자 말하기·적기`:'예: 253 또는 9번 253';
   $('mode').hidden=$('imgb').hidden=!!p.room;$('undo').disabled=!undo.length;$('skip').disabled=$('man').disabled=!i;$('sim').hidden=p.id!=='practice';$('mode').textContent=mode==='place'?'번호 놓기 끝':'번호 놓기';$('mode').className=mode==='place'?'on':'';$('snd').textContent=S.sound?'소리 켜짐':'소리 꺼짐';$('snd').setAttribute('aria-pressed',S.sound);
-  document.body.classList.toggle('simple',!S.prep);$('prep').textContent=S.prep?'준비 끝, 재기':'준비';$('prep').className=S.prep?'on':'';
+  document.body.classList.toggle('simple',!S.prep);document.body.classList.toggle('end',!i&&p.items.length>0);{const n=p.items.length,d=n-left;$('bar').firstChild.style.width=(n?d/n*100:0)+'%';$('bar').setAttribute('aria-valuenow',d);$('bar').setAttribute('aria-valuemax',n)}if(!S.prep)$('man').className=i?.tape?'lit':'';else $('man').className='';place();$('prep').textContent=S.prep?'편집 끝, 재기':'준비';$('prep').className=S.prep?'on':'';
   if(saveBad)last('기기에 저장되지 않고 있습니다. 결과를 바로 복사하세요',true);drawPlan()}
 function pick(n){sel=n;draw();const i=item(n);say(`${n}번 ${i.label||''}`)}
 new ResizeObserver(()=>drawPlan()).observe($('plan'));new ResizeObserver(()=>$('list').querySelector('.cur')?.scrollIntoView({block:'nearest'})).observe($('list'));
@@ -342,7 +393,10 @@ let si=0;$('sim').onclick=()=>{if(P().id!=='practice')return;const i=item(sel);i
 
 /* 블루투스 */
 const B={dev:null,chr:null,want:false,cnt:null,t:0,par:makeParser(),q:Promise.resolve(),keep:0};
-function btState(t,c){$('bt').textContent=t;$('bt').className=c}
+function btState(t,c){$('bt').textContent=t;$('bt').className=c;draw()}
+/* 연결 전에는 큰 단추로, 연결되면 위쪽 작은 표시로 */
+function place(){const b=$('bt'),big=!S.prep&&b.className==='go'&&!document.body.classList.contains('end');if(big){if(b.parentNode.id!=='act')$('act').prepend(b)}else if(b.parentNode.id==='act')$('mm').before(b)}
+$('mm').onclick=()=>{const i=item(sel),q=(t,v,f)=>el('button',{type:'button',onclick(){close();f()}},t,el('span',{textContent:v}));dlg('메뉴',el('div',{id:'mb'},q('결과 복사','',()=>$('copy').click()),...(i?[q(`${i.n}번 끝자리 바꾸기`,i.out?'지금 튀어나온 물체, 올림':'지금 빈 공간, 내림',()=>$('kind').click())]:[]),q('번호·도면 편집','',()=>$('prep').click()),q('소리',S.sound?'켜짐':'꺼짐',()=>$('snd').click()),q('현장 설정','',()=>$('menu').click()),q('가져오기·저장','',()=>$('more').click())),el('div',{className:'row'},btn('닫기',close)))};
 function onPacket(e){const v=e.target.value;for(const f of B.par.feed(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))){
   if(f.kind===6){const now=Date.now();if(f.counter===B.cnt&&now-B.t<1500)continue;B.cnt=f.counter;B.t=now;if(D.open){beep(false);last('창이 열려 있어 레이저 값을 저장하지 않았습니다. 닫고 다시 재세요',true);continue}
     if(item(sel)?.tape||SB.value.trim()){beep(false);last(item(sel)?.tape?`${sel}번은 줄자 차례라 레이저 값 ${f0(f.m*1000)}은 넣지 않았습니다`:`입력칸에 적던 값이 있어 레이저 값 ${f0(f.m*1000)}은 넣지 않았습니다`,true);say(item(sel)?.tape?'줄자 차례입니다':'입력칸을 먼저 비우세요');continue}
