@@ -184,13 +184,16 @@ button#pic{display:grid;position:relative;margin:0 8px 16px 16px;padding:0;borde
 #pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#pic span{position:absolute;right:0;bottom:0;background:#111;color:#fff;font-size:15px;padding:6px 12px}
 body.simple.pic #left{grid-template-rows:minmax(0,1fr) minmax(0,1.35fr)}body.simple.pic.zoom #left{grid-template-rows:minmax(0,1fr)}body.simple.pic.zoom #plan{display:none}
 @media(max-width:760px){body.simple.pic #left{grid-template-rows:minmax(0,1fr);grid-template-columns:1fr 1fr}body.simple.pic.zoom #left{grid-template-columns:1fr}button#pic{margin:0 8px 0 0}#pic span{font-size:13px;padding:4px 8px}}
+#act>#mic{order:9;background:#fff;color:#111;border:1px solid #111}body.simple #act>#mic{min-height:60px;font-size:18px}#act>#mic.on{background:var(--ray);border-color:var(--ray);color:#fff}#sayf{order:10}
+body.simple.end #act>#mic{display:none}body.simple #sayf.open{display:grid}
+@media(max-width:760px){body.simple #act>#mic{min-height:46px;font-size:16px}}
 </style></head><body>
 <header><select id="proj" aria-label="현장 고르기"></select><button id="prep">준비</button><button id="menu">현장 설정</button><button id="snd" aria-pressed="true">소리 켜짐</button><button id="bt" class="go">레이저 연결</button><button id="mm" aria-haspopup="dialog">메뉴</button><i id="logo" role="img" aria-label="422WORKS"></i></header>
 <main>
 <section id="left"><div id="plan"><svg id="svg" aria-label="평면도와 번호"></svg></div><button id="pic" type="button" aria-label="재는 자리 그림 크게 보기" hidden><img alt=""><span>크게 보기</span></button>
 <div id="tools"><button id="mode">번호 놓기</button><button id="imgb">평면도 넣기</button><button id="sumb">합계 대조</button></div></section>
 <section id="right"><div id="now" aria-live="polite"><div id="bar" style="grid-column:1/-1" role="progressbar" aria-label="잰 번호"><i></i></div><div id="nn"></div><div><div id="nl"></div><div id="nm"></div></div><button id="kind"></button><div id="ray"></div><div id="how"><p id="hf"><small></small><span></span></p><p id="ht"><small></small><span></span></p><p id="hp"></p></div><div id="vc"></div><div id="val"></div><div id="last"></div></div>
-<div id="act"><button id="sim" class="go" style="grid-column:1/-1" hidden>연습 측정 (레이저 버튼 대신)</button><button id="undo">되돌리기</button><button id="skip">건너뛰기</button><button id="man">줄자로 재기</button><form id="sayf"><input id="say" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="숫자 말하기 또는 적기"><button id="sayb" class="on">넣기</button><div id="sayp"></div></form></div>
+<div id="act"><button id="mic" type="button" aria-pressed="false" style="grid-column:1/-1">말로 숫자 넣기</button><button id="sim" class="go" style="grid-column:1/-1" hidden>연습 측정 (레이저 버튼 대신)</button><button id="undo">되돌리기</button><button id="skip">건너뛰기</button><button id="man">줄자로 재기</button><form id="sayf"><input id="say" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="숫자 말하기 또는 적기"><button id="sayb" class="on">넣기</button><div id="sayp"></div></form></div>
 <div id="list"></div>
 <div id="foot"><button id="copy" class="on">결과 복사</button><button id="more">가져오기·저장</button></div></section>
 </main>
@@ -308,6 +311,7 @@ async function drawPlan(){const p=P(),src=await getImg(p.id);if(p!==P())return;c
     if(done)g.append(sv('text',{x,y:y+r+15*k,'text-anchor':'middle','font-size':14*k,'font-weight':700,fill:col,stroke:'#fff','stroke-width':4*k,'paint-order':'stroke'},fr(i)));}
     if(cur){top=[ln,g]}else{lines.append(ln);marks.append(g)}}
   if(top&&!S.prep)for(const g of[lines,marks])g.setAttribute('opacity',.45);s.append(lines,marks);if(top)s.append(...top)}
+let micN=null;
 function draw(){const p=P();if(sel!==null&&!item(sel))sel=nextEmpty();
   $('proj').replaceChildren(...S.projects.map(q=>el('option',{value:q.id,textContent:q.name,selected:q===p})));
   const i=item(sel),left=p.items.filter(x=>!has(x)).length;
@@ -318,8 +322,8 @@ function draw(){const p=P();if(sel!==null&&!item(sel))sel=nextEmpty();
    ...p.sums.map((s,x)=>{const c=sumCheck(s);return el('div',{className:'sum'+(c.bad?' bad':'')},el('span',{textContent:`${sumName(s)} `+(c.ready?(c.bad?`${f0(Math.abs(c.d))}mm 차이, ${s.walls?'치수나 벽 두께를 확인하세요':'다시 재세요'}`:`맞음 (차이 ${f0(Math.abs(c.d))}mm)`):'아직 덜 잼')}),el('button',{textContent:'삭제',onclick(){snap();p.sums.splice(x,1);save();draw()}}))}),
    ...p.items.map(i=>{const q=pct(i),r=el('div',{className:'r'+(i.n===sel?' cur':'')},el('b',{textContent:i.n}),el('div',{},el('span',{textContent:i.label||'이름 없음'}),...(i.out?[el('span',{className:'tag',textContent:'돌출물 올림'})]:[]),...(i.tape?[el('span',{className:'tag t',textContent:'줄자'})]:[]),el('small',{className:off(i)?'bad':'',textContent:[has(i)?`${/수동|줄자/.test(i.src)?'줄자':'잰 값'} ${f1(i.mm)}`:i.skip?'건너뜀':'',q!==null?`${ref()} ${sc(i)}, ${q.toFixed(1)}% 차이`:sc(i)?`${ref()} 약 ${sc(i)}`:''].filter(Boolean).join(' · ')})),el('span',{className:'v',textContent:has(i)?fr(i):'–'}),el('button',{textContent:'편집','aria-label':`${i.n}번 편집`,onclick(e){e.stopPropagation();edit(i)}}));r.addEventListener('click',()=>pick(i.n));return r}));
   const c=$('list').querySelector('.cur');if(c){const L=$('list'),t=c.offsetTop-L.offsetTop;if(t<L.scrollTop||t+60>L.scrollTop+L.clientHeight)L.scrollTop=Math.max(0,t-60)}
-  $('man').textContent=i?.tape?'레이저로 재기':S.prep?'줄자로 재기':'직접 입력';$('sayf').className=i?.tape?'tape':'';$('now').className=(i?.tape?'tape ':'')+(i&&how(i)?'how':'');$('say').placeholder=i?.tape?`${i.n}번 숫자 말하기·적기`:'예: 253 또는 9번 253';
-  $('mode').hidden=$('imgb').hidden=!!p.room;$('undo').disabled=!undo.length;$('skip').disabled=$('man').disabled=!i;$('sim').hidden=p.id!=='practice';$('mode').textContent=mode==='place'?'번호 놓기 끝':'번호 놓기';$('mode').className=mode==='place'?'on':'';$('snd').textContent=S.sound?'소리 켜짐':'소리 꺼짐';$('snd').setAttribute('aria-pressed',S.sound);
+  $('man').textContent=i?.tape?'레이저로 재기':S.prep?'줄자로 재기':'직접 입력';$('sayf').classList.toggle('tape',!!i?.tape);if(sel!==micN){micN=sel;if(rec)micOff();$('sayf').classList.remove('open')}$('now').className=(i?.tape?'tape ':'')+(i&&how(i)?'how':'');$('say').placeholder=i?.tape?`${i.n}번 숫자 적기`:'예: 253 또는 9번 253';
+  $('mode').hidden=$('imgb').hidden=!!p.room;$('undo').disabled=!undo.length;$('skip').disabled=$('man').disabled=$('mic').disabled=!i;$('sim').hidden=p.id!=='practice';$('mode').textContent=mode==='place'?'번호 놓기 끝':'번호 놓기';$('mode').className=mode==='place'?'on':'';$('snd').textContent=S.sound?'소리 켜짐':'소리 꺼짐';$('snd').setAttribute('aria-pressed',S.sound);
   document.body.classList.toggle('simple',!S.prep);document.body.classList.toggle('end',!i&&p.items.length>0);{const n=p.items.length,d=n-left;$('bar').firstChild.style.width=(n?d/n*100:0)+'%';$('bar').setAttribute('aria-valuenow',d);$('bar').setAttribute('aria-valuemax',n)}if(!S.prep)$('man').className=i?.tape?'lit':'';else $('man').className='';place();$('prep').textContent=S.prep?'편집 끝, 재기':'준비';$('prep').className=S.prep?'on':'';
   if(saveBad)last('기기에 저장되지 않고 있습니다. 결과를 바로 복사하세요',true);drawPlan();drawPic(i)}
 /* 번호별 그림은 IndexedDB 에 '현장:번호' 로 보관 */
@@ -364,20 +368,34 @@ function parseSay(txt){let t=txt.normalize('NFC').replace(/(\d),(?=\d{3}(?!\d))/
   if(to!==null||!out.length)return null;if(bare>1&&out.some(o=>o.v<10))return null;
   let c=sel;for(const o of out)if(o.n===null){if(c===null)return null;o.n=c;c=(P().items.find(i=>i.n>c&&!has(i)&&!i.skip&&!out.some(q=>q.n===i.n))||{}).n??null}
   return out}
-const SB=$('say');let st=0,sLen=0,spoken=false;
+let kt=0;const SB=$('say');SB.addEventListener('keydown',()=>{kt=Date.now()});let st=0,sLen=0,spoken=false;
 function sayCheck(){const t=SB.value.trim(),q=t?parseSay(t):null,b=$('sayp');b.className='';if(!t){b.textContent='';return null}
   if(!q){b.textContent='숫자로 읽지 못했습니다. 예: 253 또는 9번 253';b.className='bad';return null}
   const no=q.filter(o=>!item(o.n)),bad=q.filter(o=>!(o.v>=5&&o.v<60000)),dup=new Set(q.map(o=>o.n)).size<q.length;
   b.textContent=q.map(o=>`${o.n}번 ${o.v}`).join(', ')+(no.length?` · ${no[0].n}번은 없는 번호입니다`:bad.length?' · 값이 이상합니다':dup?' · 같은 번호가 두 번 있습니다':q.some(o=>has(item(o.n)))?' · 이미 잰 번호를 바꿉니다. 넣기를 누르세요':q.length>1?' · 맞으면 넣기를 누르세요':'');
   if(no.length||bad.length||dup){b.className='bad';return null}return q}
-function sayGo(){clearTimeout(st);const q=sayCheck();if(!q){if(SB.value.trim())beep(false);return}SB.value='';sLen=0;spoken=false;$('sayp').textContent='';
+function sayGo(){clearTimeout(st);const q=sayCheck();if(!q){if(SB.value.trim())beep(false);return}SB.value='';sLen=0;spoken=false;$('sayp').textContent='';$('sayf').classList.remove('open');
   q.forEach((o,x)=>record(o.v,'줄자',o.n,x<q.length-1));if(q.length>1)last(q.map(o=>`${o.n}번 ${fr(item(o.n))}`).join(', ')+' 저장');
   item(sel)?.tape?SB.focus():SB.blur()}
-SB.addEventListener('input',e=>{clearTimeout(st);const L=SB.value.length;if(!L)spoken=false;else if(L-sLen>=2)spoken=true;sLen=L;const q=sayCheck();
+SB.addEventListener('input',e=>{clearTimeout(st);const L=SB.value.length;if(!L)spoken=false;else if(L-sLen>=2||/Dictation/.test(e.inputType||'')||Date.now()-kt>400)spoken=true;else spoken=false;sLen=L;const q=sayCheck();
   /* 받아쓰기로 들어온 값 하나, 빈 번호일 때만 1.5초 뒤 저절로 넣음. 손으로 치면 넣기나 완료를 눌러야 함 */
-  if(spoken&&!e.isComposing&&q&&q.length===1&&!has(item(q[0].n)))st=setTimeout(sayGo,1500)});
+  if(spoken&&q&&q.length===1&&!has(item(q[0].n)))st=setTimeout(sayGo,1500)});
 /* 글자판이 올라오면 입력칸이 가려지지 않게 위쪽을 줄임 */
 SB.addEventListener('focus',()=>document.body.classList.add('typing'));SB.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==SB)document.body.classList.remove('typing')},250));
+/* 말로 넣기: 브라우저가 음성 인식을 지원하면 바로 듣고, 안 되면 글자판의 마이크로 안내. 연결된 뒤 아무 소리도 못 들으면 이유를 알려 줌 */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,noSR=!SR;
+function micOff(){const r=rec;rec=null;if(r)try{r.abort()}catch(e){}$('mic').className='';$('mic').setAttribute('aria-pressed','false');$('mic').textContent='말로 숫자 넣기'}
+function kbd(){$('sayf').classList.add('open');SB.focus();const b=$('sayp');b.className='';b.textContent='글자판의 마이크를 누르고 숫자를 말하세요. 1.5초 뒤 저절로 들어갑니다'}
+$('mic').onclick=()=>{if(rec)return micOff();if(!item(sel))return;if(noSR)return kbd();
+  try{speechSynthesis.cancel()}catch(e){}
+  const n=sel,r=rec=new SR();r.lang='ko-KR';r.interimResults=true;r.maxAlternatives=5;let done=false,heard='',alt=[],tm;
+  const fail=()=>{if(rec!==r)return;noSR=true;micOff();kbd()},take=()=>{if(done||rec!==r)return;done=true;clearTimeout(tm);micOff();if(sel!==n)return;const t=alt.find(x=>parseSay(x));if(!t){beep(false);last(heard?`'${heard}'은 숫자로 읽지 못했습니다. 다시 누르고 숫자만 말하세요`:'소리를 듣지 못했습니다. 다시 누르고 말하세요',true);return}
+    SB.value=t;const q=sayCheck();if(q&&q.length===1&&!has(item(q[0].n)))sayGo();else{$('sayf').classList.add('open');beep(!!q)}};
+  r.onresult=e=>{const x=e.results[e.results.length-1];alt=[...x].map(a=>a.transcript);heard=alt[0];$('mic').textContent=`듣는 중: ${heard}`;clearTimeout(tm);x.isFinal?take():tm=setTimeout(take,1500)};
+  r.onerror=e=>{if(rec!==r||done)return;if(e.error==='no-speech'||e.error==='aborted'){done=true;micOff();last('소리를 듣지 못했습니다. 다시 누르고 말하세요',true)}else fail()};
+  r.onend=()=>{if(rec===r&&!done)take()};
+  $('mic').className='on';$('mic').setAttribute('aria-pressed','true');$('mic').textContent='듣는 중. 숫자를 말하세요';tm=setTimeout(()=>{alt.length?take():fail()},8000);
+  try{r.start()}catch(e){fail()}};
 $('sayb').addEventListener('pointerdown',e=>e.preventDefault());$('sayb').addEventListener('mousedown',e=>e.preventDefault());
 $('sayf').addEventListener('submit',e=>{e.preventDefault();sayGo()});
 $('sumb').onclick=()=>{const a=el('input',{id:'s1',placeholder:'예: 1+2'}),b=el('input',{id:'s2',placeholder:'예: 3',inputMode:'numeric'}),t=el('input',{id:'s3',value:P().tol,inputMode:'numeric'}),m=el('p');
@@ -427,7 +445,7 @@ function place(){const b=$('bt'),big=!S.prep&&b.className==='go'&&!document.body
 $('mm').onclick=()=>{const i=item(sel),q=(t,v,f)=>el('button',{type:'button',onclick(){close();f()}},t,el('span',{textContent:v}));dlg('메뉴',el('div',{id:'mb'},q('결과 복사','',()=>$('copy').click()),...(i?[q(`${i.n}번 끝자리 바꾸기`,i.out?'지금 튀어나온 물체, 올림':'지금 빈 공간, 내림',()=>$('kind').click())]:[]),q('번호·도면 편집','',()=>$('prep').click()),q('소리',S.sound?'켜짐':'꺼짐',()=>$('snd').click()),q('현장 설정','',()=>$('menu').click()),q('가져오기·저장','',()=>$('more').click())),el('div',{className:'row'},btn('닫기',close)))};
 function onPacket(e){const v=e.target.value;for(const f of B.par.feed(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))){
   if(f.kind===6){const now=Date.now();if(f.counter===B.cnt&&now-B.t<1500)continue;B.cnt=f.counter;B.t=now;if(D.open){beep(false);last('창이 열려 있어 레이저 값을 저장하지 않았습니다. 닫고 다시 재세요',true);continue}
-    if(item(sel)?.tape||SB.value.trim()){beep(false);last(item(sel)?.tape?`${sel}번은 줄자 차례라 레이저 값 ${f0(f.m*1000)}은 넣지 않았습니다`:`입력칸에 적던 값이 있어 레이저 값 ${f0(f.m*1000)}은 넣지 않았습니다`,true);say(item(sel)?.tape?'줄자 차례입니다':'입력칸을 먼저 비우세요');continue}
+    if(rec)micOff();if(item(sel)?.tape||SB.value.trim()){beep(false);last(item(sel)?.tape?`${sel}번은 줄자 차례라 레이저 값 ${f0(f.m*1000)}은 넣지 않았습니다`:`입력칸에 적던 값이 있어 레이저 값 ${f0(f.m*1000)}은 넣지 않았습니다`,true);say(item(sel)?.tape?'줄자 차례입니다':'입력칸을 먼저 비우세요');continue}
     if(P().id==='practice')record(f.m*1000,'레이저 시험');else record(f.m*1000,'레이저')}
   else if(f.kind===0xFE){beep(false);last('레이저가 재지 못했습니다. 같은 번호를 다시 재세요',true);say('측정 실패. 다시 재세요')}}}
 const send=a=>B.q=B.q.catch(()=>{}).then(()=>B.chr.writeValueWithResponse?B.chr.writeValueWithResponse(a):B.chr.writeValue(a));
