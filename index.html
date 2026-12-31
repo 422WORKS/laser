@@ -229,7 +229,7 @@ async function putImg(id,d){imgs[id]=d;const b=await idb;if(b)try{await new Prom
 async function getImg(id){if(imgs[id])return imgs[id];const pre=PRE.find(q=>q.project.id===id)?.img||null,b=await idb;if(!b)return pre;return new Promise(r=>{try{const q=b.transaction('img').objectStore('img').get(id);q.onsuccess=()=>r(imgs[id]=q.result||pre);q.onerror=()=>r(pre)}catch(e){r(pre)}})}
 
 function snap(){undo.push([S.cur,JSON.stringify({items:P().items,sums:P().sums,tol:P().tol}),sel]);if(undo.length>60)undo.shift()}
-const nextEmpty=(from=0)=>{const a=P().items;return(a.find(i=>i.n>from&&!has(i)&&!i.skip)||a.find(i=>!has(i)&&!i.skip)||{}).n??null};
+const nextEmpty=(from=0)=>{const a=P().items,k=a.findIndex(i=>i.n===from);return(a.find((i,j)=>j>k&&!has(i)&&!i.skip)||a.find(i=>!has(i)&&!i.skip)||{}).n??null};
 /* 축척을 모르는 그림(ref '그림'): 이미 잰 다른 번호의 mm/픽셀 가운데값으로 예상값을 계산 */
 const len=i=>i.p?Math.hypot(i.p[2]-i.p[0],i.p[3]-i.p[1]):0;
 const est=i=>{const L=len(i);if(P().ref!=='그림'||L<8)return;const a=P().items.filter(x=>x!==i&&has(x)&&!x.tape&&!x.out&&len(x)>=40).map(x=>x.mm/len(x)).sort((x,y)=>x-y),m=a.length>>1;return a.length?Math.round(L*(a.length%2?a[m]:(a[m-1]+a[m])/2)/10)*10:undefined};
@@ -411,6 +411,12 @@ $('bt').onclick=async()=>{if(B.want){B.want=false;try{B.dev.gatt.disconnect()}ca
   try{btState('찾는 중','');say('');B.dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});B.dev.addEventListener('gattserverdisconnected',lost);await attach();B.want=true}
   catch(e){btState('레이저 연결','go');B.want=false;try{B.dev?.gatt.disconnect()}catch(_){}if(e.name==='SecurityError')no();else if(e.name==='NotFoundError')last('줄자를 고르지 않았거나 찾지 못했습니다. 보쉬 앱을 닫고 다시 누르세요',true);else last('연결 실패: '+(e.message||e.name)+' · 보쉬 앱을 닫고 다시 누르세요',true)}};
 sel=nextEmpty();draw();
+/* 주소의 ?s=현장 을 바로 엶. 공개 저장소에는 잠근 파일만 있고, 여는 열쇠는 주소의 # 뒤에만 있음 */
+{const k=new URLSearchParams(location.search).get('s'),KK='422key.'+k,b=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+if(k&&/^[a-z0-9-]{1,30}$/.test(k))(async()=>{let w='주소가 덜 붙었습니다. 보내 드린 주소를 끝까지 복사해 여세요';try{let h=(location.hash.match(/k=([\w-]{22})/)||[])[1];if(h)try{localStorage.setItem(KK,h)}catch(e){}else h=localStorage.getItem(KK);if(!h)throw 0;
+  w='현장 파일을 받지 못했습니다. 인터넷을 확인하고 새로고침하세요';const r=await fetch('s/'+k+'.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+  w='현장 파일을 열지 못했습니다. 보내 드린 주소를 다시 복사해 여세요';const key=await crypto.subtle.importKey('raw',b(h),'AES-GCM',false,['decrypt']),t=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(j.iv)},key,b(j.d)));
+  const n=JSON.parse(t).project.name,q=S.projects.find(p=>p.name===n);if(q){S.cur=q.id;S.prep=false;undo=[];sel=nextEmpty();save();draw();last('재던 현장을 이어서 엽니다')}else await $('fjson').onchange({target:{files:[new Blob([t])],value:''}})}catch(e){last(w,true)}})()}
 window.__t={parseSay,crc8,makeParser,parseList,result};
 }
 </script></body></html>
