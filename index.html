@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>422 레이저 치수</title>
+<meta name="claude:search" content="현장 실측용 치수 입력 화면. 평면도에 번호를 놓고 보쉬 블루투스 레이저 줄자로 순서대로 재면 mm 값이 번호에 들어가고 다음 번호로 넘어간다. 합계 대조, 스캔값 비교, 직접 입력, 결과 복사가 있다. 흰 바탕에 검정 글자와 초록 강조색.">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--sub:#5c5c5c;--line:#d9d9d9;--soft:#f3f3f1;--go:#00a651;--goink:#006b35;--bad:#c93400;--card:#111;--cardink:#fff}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;display:grid;grid-template-rows:auto 1fr;height:100vh;height:100dvh;-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:1px solid var(--line);background:#fff;border-radius:6px;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.4}
+button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.go{background:var(--go);border-color:var(--go);color:#fff;font-weight:700}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid #aaa;border-radius:6px;background:#fff;font-size:16px;-webkit-user-select:text;user-select:text}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header select{width:auto;flex:1 1 160px;font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(330px,1fr);min-height:0}
+#left{display:grid;grid-template-rows:1fr auto;min-height:0;background:var(--soft)}
+#plan{position:relative;min-height:0;overflow:hidden;touch-action:none}
+#plan svg{position:absolute;inset:0;width:100%;height:100%}
+#tools{display:flex;gap:8px;padding:8px 12px;flex-wrap:wrap;background:#fff;border-top:1px solid var(--line)}
+#right{display:grid;grid-template-rows:auto auto 1fr auto;min-height:0;border-left:1px solid var(--line)}
+#now{background:var(--card);color:var(--cardink);padding:14px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;align-items:center}
+#nn{font-size:72px;line-height:1;font-weight:800;color:#3ee08f;font-variant-numeric:tabular-nums}
+#nl{font-size:22px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+#nm{font-size:16px;color:#cfcfcf}
+#kind{grid-column:1/-1;justify-self:start;background:transparent;color:#fff;border-color:#777}#kind.out{background:#ffd23f;color:#111;border-color:#ffd23f;font-weight:700}
+.tag{background:#ffd23f;color:#111;border-radius:4px;padding:1px 6px;margin-left:6px;font-size:13px;font-weight:700}
+#last{grid-column:1/-1;font-size:18px;min-height:27px;font-weight:600;font-variant-numeric:tabular-nums}
+#last.bad{color:#ffb08f}
+#sayf{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;gap:8px;margin:0}#say{font-size:20px;min-height:52px}#sayf.tape #say{border:3px solid #e0a800;background:#fffbe8}#sayp{grid-column:1/-1;font-size:18px;font-weight:700}#sayp:empty{display:none}#sayp.bad{color:var(--bad)}
+#now.tape #nn{color:#ffd23f}.tag.t{background:#fff;border:1px solid #111}
+#act{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 12px}
+#list{overflow-y:auto;border-top:1px solid var(--line)}
+.r{display:grid;grid-template-columns:44px 1fr auto 44px;align-items:center;gap:6px;border-bottom:1px solid var(--line);min-height:52px;padding-left:8px}
+.r.cur{background:#e4f7ec}.r b{font-size:19px;text-align:center}.r .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.r .pick{display:contents}.r small{display:block;color:var(--sub);font-size:13px}.r small.bad,.sum.bad{color:var(--bad);font-weight:700}
+.r button{border:0;background:none;padding:0;font-size:14px;text-decoration:underline}
+.sum{padding:12px;border-bottom:1px solid var(--line);font-size:15px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.empty{padding:20px 16px;color:var(--sub)}
+#foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+dialog{border:0;border-radius:10px;padding:18px;width:min(460px,94vw);max-height:90vh;overflow:auto;color:var(--ink);background:#fff}
+dialog::backdrop{background:#0008}dialog h2{margin:0 0 12px;font-size:20px}dialog label{display:block;margin:10px 0 4px;font-weight:600}
+dialog p{margin:8px 0;color:var(--sub);font-size:15px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>button{flex:1 1 auto}
+.big{font-size:32px;font-weight:700;text-align:right}
+textarea{min-height:200px;line-height:1.5}
+body.simple #tools,body.simple #menu,body.simple #more,body.simple .r button,body.simple .sum:not(.bad){display:none}
+body.simple .r{grid-template-columns:44px 1fr auto;padding-right:14px}body.simple #foot{grid-template-columns:1fr}
+body{word-break:keep-all}#act button{padding:0 4px;white-space:nowrap}
+body.simple #act button{min-height:60px;font-size:18px}body.simple #left{grid-template-rows:1fr}
+@media(min-width:761px){body.simple #nn{font-size:150px}body.simple #nl{font-size:32px}body.simple #nm{font-size:18px}body.simple #last{font-size:30px;min-height:84px;line-height:1.35}}
+body.typing #nn{font-size:64px!important}body.typing #kind,body.typing #sim{display:none}body.typing.simple #last{min-height:0;font-size:22px}
+@media(max-width:760px){#kind{min-height:34px;padding:0 10px;font-size:14px}body.simple #act{gap:6px;padding:6px 10px}body.simple #act button,#say{min-height:44px;font-size:16px}main{grid-template-columns:minmax(0,1fr);grid-template-rows:30% 70%}#right{border-left:0;border-top:1px solid var(--line)}#nn{font-size:52px}#nl{font-size:19px}#now{padding:10px 14px}#tools{flex-wrap:nowrap;overflow-x:auto;padding:6px 10px}#tools button{flex:none}header{display:grid;grid-template-columns:repeat(4,1fr)}body.simple header{grid-template-columns:repeat(3,1fr)}header select{grid-column:1/-1}header button{padding:0 6px}}
+</style></head><body>
+<header><select id="proj" aria-label="현장 고르기"></select><button id="prep">준비</button><button id="menu">현장 설정</button><button id="snd" aria-pressed="true">소리 켜짐</button><button id="bt" class="go">레이저 연결</button></header>
+<main>
+<section id="left"><div id="plan"><svg id="svg" aria-label="평면도와 번호"></svg></div>
+<div id="tools"><button id="mode">번호 놓기</button><button id="imgb">평면도 넣기</button><button id="sumb">합계 대조</button></div></section>
+<section id="right"><div id="now" aria-live="polite"><div id="nn"></div><div><div id="nl"></div><div id="nm"></div></div><button id="kind"></button><div id="last"></div></div>
+<div id="act"><button id="sim" class="go" style="grid-column:1/-1" hidden>연습 측정 (레이저 버튼 대신)</button><button id="undo">되돌리기</button><button id="skip">건너뛰기</button><button id="man">줄자로 재기</button><form id="sayf"><input id="say" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="숫자 말하기 또는 적기"><button id="sayb" class="on">넣기</button><div id="sayp"></div></form></div>
+<div id="list"></div>
+<div id="foot"><button id="copy" class="on">결과 복사</button><button id="more">가져오기·저장</button></div></section>
+</main>
+<input type="file" id="fimg" accept="image/*" hidden><input type="file" id="fjson" accept=".json,application/json" hidden>
+<dialog id="dlg"></dialog>
+<script id="preset" type="application/json">[]</script>
+<script>
+{
+/* 보쉬 GLM 50-27 CG 신호 규격 (제조사 공개 문서가 아니라 공개 분석 자료 기준)
+   참고: github.com/matom-642/Bosch-GLM-BLE (BSD-3, (c) 2026 Ketan Padegaonkar, Matej Mician)
+   기기가 보내는 프레임: C0 | 명령 | 길이 | 데이터 | CRC8.  측정 결과: 명령 55, 데이터[0]=06, 데이터[4..7]=미터(float32 LE) */
+const SVC='02a6c0d0-0451-4000-b000-fb3210111989',CHR='02a6c0d1-0451-4000-b000-fb3210111989';
+const SYNC=new Uint8Array([0xC0,0x55,0x02,0x01,0x00,0x1A]);
+function crc8(a){let c=0xAA;for(const b of a){c^=b;for(let i=0;i<8;i++)c=c&0x80?((c<<1)^0xA6)&255:(c<<1)&255}return c}
+function makeParser(){let buf=[];return{reset(){buf=[]},feed(bytes){buf.push(...bytes);const out=[];
+  while(buf.length){let h;if(buf[0]===0xC0)h=3;else if(buf[0]<=0x1F)h=2;else{buf=[];break}
+    if(buf.length<h)break;const n=h+buf[h-1]+1;if(buf.length<n)break;
+    const f=buf.splice(0,n);if(crc8(f.slice(0,-1))!==f[n-1]){buf=[];break}
+    if(h===3&&f[1]===0x55&&f[2]>=8){const dv=new DataView(new Uint8Array(f).buffer);out.push({kind:f[3],counter:f[5],m:dv.getFloat32(7,true)})}}
+  return out}}}
+
+const $=i=>document.getElementById(i),KEY='422laser.v1',NS='http://www.w3.org/2000/svg';
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const x in a)x.startsWith('on')?e.addEventListener(x.slice(2),a[x]):x in e&&x!=='list'?e[x]=a[x]:e.setAttribute(x,a[x]);e.append(...k);return e};
+const sv=(t,a,...k)=>{const e=document.createElementNS(NS,t);for(const x in a)e.setAttribute(x,a[x]);e.append(...k);return e};
+const inApp=!!window.claude;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const practice=()=>({id:'practice',name:'연습 현장 (가상의 예시)',tol:10,sums:[],w:1200,h:800,items:[
+ {n:1,label:'큰 홀 가로',p:[110,250,690,250]},{n:2,label:'작은 방 가로',p:[710,250,1090,250]},{n:3,label:'전체 가로',p:[110,120,1090,120]},
+ {n:4,label:'큰 홀 세로',p:[200,330,200,690]},{n:5,label:'큰 홀 천장 높이',p:[450,520,450,520]},{n:6,label:'보 밑 높이',p:[700,520,700,520]}]});
+/* 네모 방: 도면 없이 가로·세로·높이만 재면 그림이 그 비율로 바뀜 */
+const room=(id,name)=>({id,name,room:true,tol:10,sums:[],w:1200,h:800,items:[{n:1,label:'가로'},{n:2,label:'세로'},{n:3,label:'높이'}]});
+const SIM=[4885,3205,8095,3015,2758,2480];
+let S={cur:'practice',sound:true,projects:[practice()]},sel=null,mode='measure',undo=[],imgs={},saveBad=false;
+try{const t=JSON.parse(localStorage.getItem(KEY));if(t&&Array.isArray(t.projects)&&t.projects.length)S=t}catch(e){}
+/* 미리 넣은 현장: 이미 재고 있는 현장은 덮어쓰지 않음, 지운 현장은 다시 넣지 않음 */
+const PRE=JSON.parse(document.getElementById('preset').textContent);
+for(const q of PRE)if(!S.projects.some(p=>p.id===q.project.id)&&!(S.gone||[]).includes(q.project.id))S.projects.push(structuredClone(q.project));
+if(!S.room1){S.room1=true;S.projects.unshift(room('room-1','네모 방 (도면 없이 재기)'));if(S.cur==='practice')S.cur='room-1'}
+{const q=S.projects.find(p=>p.id==='practice');if(q){q.name='연습 현장 (가상의 예시)';q.sums=[];for(const i of q.items)delete i.scan}}
+/* 끝자리: 빈 공간은 내림, 튀어나온 물체(out)는 올림. 반올림은 쓰지 않음 */
+const P=()=>S.projects.find(p=>p.id===S.cur)||S.projects[0];
+const item=n=>P().items.find(i=>i.n===n);
+const has=i=>i&&typeof i.mm==='number';
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveBad=false}catch(e){saveBad=true}}
+/* 평면도 이미지는 IndexedDB */
+const idb=new Promise(r=>{try{const q=indexedDB.open('422laser',1);q.onupgradeneeded=()=>q.result.createObjectStore('img');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+async function putImg(id,d){imgs[id]=d;const b=await idb;if(b)try{await new Promise((r,x)=>{const t=b.transaction('img','readwrite'),o=t.objectStore('img');d?o.put(d,id):o.delete(id);t.oncomplete=r;t.onerror=t.onabort=x})}catch(e){last('평면도 이미지를 기기에 저장하지 못했습니다. 화면을 닫으면 그림이 사라집니다',true)}}
+async function getImg(id){if(imgs[id])return imgs[id];const pre=PRE.find(q=>q.project.id===id)?.img||null,b=await idb;if(!b)return pre;return new Promise(r=>{try{const q=b.transaction('img').objectStore('img').get(id);q.onsuccess=()=>r(imgs[id]=q.result||pre);q.onerror=()=>r(pre)}catch(e){r(pre)}})}
+
+function snap(){undo.push([S.cur,JSON.stringify({items:P().items,sums:P().sums,tol:P().tol}),sel]);if(undo.length>60)undo.shift()}
+const nextEmpty=(from=0)=>{const a=P().items;return(a.find(i=>i.n>from&&!has(i)&&!i.skip)||a.find(i=>!has(i)&&!i.skip)||{}).n??null};
+const pct=i=>has(i)&&i.scan>0?Math.abs(i.mm-i.scan)/i.scan*100:null;
+/* 비교 기준: 스캔값(3%) 또는 도면값(3%와 50mm 중 큰 쪽, 도면이 100 단위라서) */
+const ref=()=>P().ref||'스캔',off=i=>{const q=pct(i);return q!==null&&q>=3&&(ref()!=='도면'||Math.abs(i.mm-i.scan)>50)};
+const f0=x=>String(Math.round(x));
+/* 끝자리 정리: 원래 값(i.mm)은 그대로 두고 보여 줄 때만 정리. 합계·스캔 대조는 원래 값 */
+const unit=()=>P().unit||(P().unit===0?1:5);
+const rnd=i=>{const u=unit(),q=Math.round(i.mm*10)/10/u;return(i.out?Math.ceil(q-1e-9):Math.floor(q+1e-9))*u};
+const fr=i=>String(rnd(i)),f1=mm=>mm.toFixed(1);
+/* 합계: parts 합 + walls(벽 두께, 도면값) = total 번호의 값 또는 expect(도면 합계) */
+const sumName=s=>`${s.parts.join('+')}${s.walls?`+벽 ${s.walls}`:''} = ${s.total?s.total+'번':'도면 '+s.expect}`;
+function sumCheck(s){const a=s.parts.map(item),t=s.total?item(s.total):{mm:s.expect};if(!a.every(has)||!has(t))return{s,ready:false};const d=a.reduce((x,i)=>x+i.mm,s.walls||0)-t.mm;return{s,ready:true,d,bad:Math.abs(d)>(s.tol??P().tol)}}
+
+/* 소리: 결과와 다음 번호를 읽어 줌 */
+let ac;function beep(ok){if(!S.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=ok?1200:300;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+(ok?.09:.4))}catch(e){}}
+function say(t){if(!S.sound||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ko-KR';u.rate=1.15;speechSynthesis.speak(u)}catch(e){}}
+function last(t,bad){$('last').textContent=t;$('last').className=bad?'bad':''}
+
+function record(mm,src,to=sel,quiet=false){
+  const i=item(to);if(!i){beep(false);last(`${f0(mm)} 받음. 넣을 번호가 없어 저장하지 않았습니다`,true);say('넣을 번호가 없습니다');return}
+  if(!(mm>0&&mm<60000)){beep(false);last('값이 이상해 저장하지 않았습니다. 다시 재세요',true);return}
+  snap();if(has(i))(i.old=i.old||[]).push(i.mm);i.mm=Math.round(mm*10)/10;i.src=src;i.at=new Date().toISOString();delete i.skip;
+  const p=pct(i),w=[];if(off(i))w.push(`${ref()} ${i.scan}과 ${p.toFixed(1)}% 다름`);
+  for(const s of P().sums)if(s.total===i.n||s.parts.includes(i.n)){const c=sumCheck(s);if(c.bad)w.push(`합계가 ${f0(Math.abs(c.d))}mm 안 맞음`)}
+  if(to===sel)sel=nextEmpty(i.n);const nx=item(sel);
+  last(`${i.n}번 ${fr(i)} 저장 (잰 값 ${f1(i.mm)}${i.out?', 돌출물 올림':''})${w.length?' · '+w.join(' · '):''}`,w.length);if(quiet)return save(),draw();beep(!w.length);
+  const rd=fr(i),raw=String(+f1(i.mm));
+  say(`${i.n}번 ${src==='줄자'&&raw!==rd?`${raw}, ${i.out?'올림':'내림'} ${rd}`:rd}. ${w.length?(off(i)?ref()+'과 다릅니다. ':'')+(w.some(x=>x.startsWith('합계'))?'합계가 안 맞습니다. ':''):''}${nx?`다음 ${nx.n}번 ${nx.label}${nx.tape?', 줄자로 재세요':''}`:'모두 끝났습니다'}`);
+  save();draw()}
+
+/* 그리기 */
+let scale=1;
+/* 잰 값으로 방 모양 계산. 안 잰 쪽은 임시 비율(점선) */
+function roomGeo(p){const g=n=>{const i=p.items.find(x=>x.n===n);return has(i)&&i.mm>0?i.mm:0},w=g(1),d=g(2),h=g(3),W=w||(d?d*4/3:4000),D=d||W*.75,E=h||Math.min(W,D)*.7,k=Math.min(720/W,540/D,560/E),x=100+(720-W*k)/2,y=110+(560-D*k)/2,X=x+W*k,Y=y+D*k,ex=1010,ey=670;
+  return{w,d,h,k,x,y,X,Y,ex,ey,et:ey-E*k,pos:{1:[x,y+(Y-y)*.3,X,y+(Y-y)*.3],2:[x+(X-x)*.3,y,x+(X-x)*.3,Y],3:[ex,ey,ex,ey-E*k]}}}
+function roomSvg(s,p){const G=roomGeo(p),wall=(a,b,c,d,on)=>s.append(sv('line',{x1:a,y1:b,x2:c,y2:d,stroke:on?'#111':'#999','stroke-width':on?12:4,'stroke-linecap':'square',...(on?{}:{'stroke-dasharray':'14 14'})}));
+  const t=(x,y,z,txt,c='#5c5c5c',b=400)=>s.append(sv('text',{x,y,'text-anchor':'middle','font-size':z,fill:c,'font-weight':b},txt));
+  wall(G.x,G.y-6,G.X,G.y-6,G.w);wall(G.x,G.Y+6,G.X,G.Y+6,G.w);wall(G.x-6,G.y,G.x-6,G.Y,G.d);wall(G.X+6,G.y,G.X+6,G.Y,G.d);
+  wall(G.ex-70,G.ey+6,G.ex+70,G.ey+6,G.h);wall(G.ex-70,G.et-6,G.ex+70,G.et-6,G.h);t(G.ex,G.ey+48,24,'옆에서 본 높이');
+  t(460,60,26,G.w&&G.d?`바닥 약 ${(G.w*G.d/1e6).toFixed(1)}㎡ (${(G.w*G.d/1e6/3.3058).toFixed(1)}평)`:'점선은 아직 안 잰 벽입니다',G.w&&G.d?'#111':'#5c5c5c',700);return G}
+async function drawPlan(){const p=P(),src=await getImg(p.id);if(p!==P())return;const s=$('svg'),W=p.w||1200,H=p.h||800;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.replaceChildren();
+  const b=s.getBoundingClientRect();scale=Math.max(W/(b.width||1),H/(b.height||1));const k=scale;
+  const geo=p.room&&roomSvg(s,p);if(p.room);else if(src)s.append(sv('image',{href:src,width:W,height:H}));
+  else{s.append(sv('rect',{width:W,height:H,fill:'#fff'}));if(p.id==='practice')s.append(sv('path',{d:'M100 80H1100V700H100ZM700 80V450M700 570V700',fill:'none',stroke:'#111','stroke-width':14}),sv('text',{x:600,y:52,'text-anchor':'middle','font-size':34,'font-weight':700,fill:'#c93400'},'가상의 예시 그림입니다 (우리 사무실 아님)'));
+    else if(!p.items.length)s.append(sv('text',{x:W/2,y:H/2,'text-anchor':'middle','font-size':17*k,fill:'#5c5c5c'},'평면도를 넣거나 빈 화면에 바로 번호를 놓으세요'))}
+  const lines=sv('g',{}),marks=sv('g',{});let top=null;
+  for(const i of p.items){const q0=geo?geo.pos[i.n]:i.p;if(!q0)continue;const [a,c,d,e]=q0,cur=i.n===sel,done=has(i),bad=off(i),col=cur?'#00a651':bad?'#c93400':done?'#111':'#777';const g=sv('g',{'data-n':i.n,style:'cursor:pointer'}),ln=sv('g',{'data-n':i.n});
+    if(a!==d||c!==e){ln.append(sv('line',{x1:a,y1:c,x2:d,y2:e,stroke:'#fff','stroke-width':(cur?9:6)*k}),sv('line',{x1:a,y1:c,x2:d,y2:e,stroke:col,'stroke-width':(cur?5:2.5)*k}));for(const q of[[a,c],[d,e]])ln.append(sv('circle',{cx:q[0],cy:q[1],r:4*k,fill:col}))}
+    const x=(a+d)/2,y=(c+e)/2,r=(cur?21:16)*k;g.append(sv('circle',{cx:x,cy:y,r:24*k,fill:'transparent'}),i.out?sv('rect',{x:x-r,y:y-r,width:2*r,height:2*r,fill:done||cur?col:'#fff',stroke:'#ffd23f','stroke-width':5*k}):sv('circle',{cx:x,cy:y,r,fill:done&&!cur?col:cur?col:'#fff',stroke:col,'stroke-width':2.5*k}),sv('text',{x,y:y+r*.36,'text-anchor':'middle','font-size':r*1.05,'font-weight':700,fill:done||cur?'#fff':'#333'},String(i.n)));
+    if(done)g.append(sv('text',{x,y:y+r+15*k,'text-anchor':'middle','font-size':14*k,'font-weight':700,fill:col,stroke:'#fff','stroke-width':4*k,'paint-order':'stroke'},fr(i)));
+    lines.append(ln);cur?top=g:marks.append(g)}
+  s.append(lines,marks);if(top)s.append(top)}
+function draw(){const p=P();if(sel!==null&&!item(sel))sel=nextEmpty();
+  $('proj').replaceChildren(...S.projects.map(q=>el('option',{value:q.id,textContent:q.name,selected:q===p})));
+  const i=item(sel),left=p.items.filter(x=>!has(x)).length;
+  $('nn').textContent=i?i.n:p.items.length?'끝':'–';$('nl').textContent=i?(i.label||'이름 없음'):p.items.length?(left?`건너뛴 번호 ${left}개가 남았습니다`:'모두 쟀습니다'):'먼저 번호를 놓으세요';
+  $('nm').textContent=i?(has(i)?`지금 값 ${fr(i)} · 다시 재면 바뀝니다`:`${i.tape?'줄자로 재서 말하거나 적으세요':'레이저 버튼을 누르세요'}${i.scan?` · ${ref()} 약 ${i.scan}`:''}`):p.items.length?'결과 복사를 누르세요':'위의 준비를 누르고 번호를 넣으세요';
+  $('kind').hidden=!i;if(i){$('kind').textContent=i.out?'튀어나온 물체 · 올림':'빈 공간 · 내림';$('kind').className=i.out?'out':'';$('kind').setAttribute('aria-pressed',!!i.out)}
+  $('list').replaceChildren(...(p.items.length?[]:[el('div',{className:'empty',textContent:'잰 치수가 여기에 쌓입니다. 준비된 목록이 있으면 가져오기·저장에서 붙여 넣으세요.'})]),
+   ...p.sums.map((s,x)=>{const c=sumCheck(s);return el('div',{className:'sum'+(c.bad?' bad':'')},el('span',{textContent:`${sumName(s)} `+(c.ready?(c.bad?`${f0(Math.abs(c.d))}mm 차이, ${s.walls?'치수나 벽 두께를 확인하세요':'다시 재세요'}`:`맞음 (차이 ${f0(Math.abs(c.d))}mm)`):'아직 덜 잼')}),el('button',{textContent:'삭제',onclick(){snap();p.sums.splice(x,1);save();draw()}}))}),
+   ...p.items.map(i=>{const q=pct(i),r=el('div',{className:'r'+(i.n===sel?' cur':'')},el('b',{textContent:i.n}),el('div',{},el('span',{textContent:i.label||'이름 없음'}),...(i.out?[el('span',{className:'tag',textContent:'돌출물 올림'})]:[]),...(i.tape?[el('span',{className:'tag t',textContent:'줄자'})]:[]),el('small',{className:off(i)?'bad':'',textContent:[has(i)?`${/수동|줄자/.test(i.src)?'줄자':'잰 값'} ${f1(i.mm)}`:i.skip?'건너뜀':'',q!==null?`${ref()} ${i.scan}, ${q.toFixed(1)}% 차이`:i.scan?`${ref()} ${i.scan}`:''].filter(Boolean).join(' · ')})),el('span',{className:'v',textContent:has(i)?fr(i):'–'}),el('button',{textContent:'편집','aria-label':`${i.n}번 편집`,onclick(e){e.stopPropagation();edit(i)}}));r.addEventListener('click',()=>pick(i.n));return r}));
+  const c=$('list').querySelector('.cur');if(c){const L=$('list'),t=c.offsetTop-L.offsetTop;if(t<L.scrollTop||t+60>L.scrollTop+L.clientHeight)L.scrollTop=Math.max(0,t-60)}
+  $('man').textContent=i?.tape?'레이저로 재기':'줄자로 재기';$('sayf').className=$('now').className=i?.tape?'tape':'';$('say').placeholder=i?.tape?`${i.n}번 숫자 말하기·적기`:'예: 253 또는 9번 253';
+  $('mode').hidden=$('imgb').hidden=!!p.room;$('undo').disabled=!undo.length;$('skip').disabled=$('man').disabled=!i;$('sim').hidden=p.id!=='practice';$('mode').textContent=mode==='place'?'번호 놓기 끝':'번호 놓기';$('mode').className=mode==='place'?'on':'';$('snd').textContent=S.sound?'소리 켜짐':'소리 꺼짐';$('snd').setAttribute('aria-pressed',S.sound);
+  document.body.classList.toggle('simple',!S.prep);$('prep').textContent=S.prep?'준비 끝, 재기':'준비';$('prep').className=S.prep?'on':'';
+  if(saveBad)last('기기에 저장되지 않고 있습니다. 결과를 바로 복사하세요',true);drawPlan()}
+function pick(n){sel=n;draw();const i=item(n);say(`${n}번 ${i.label||''}`)}
+new ResizeObserver(()=>drawPlan()).observe($('plan'));
+
+/* 평면도 위 조작: 긋기 = 두 점 사이, 누르기 = 한 점(높이) */
+let dn=null;
+const pt=e=>{const m=$('svg').getScreenCTM().inverse(),q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m),p=P();return[Math.max(0,Math.min(p.w||1200,Math.round(q.x))),Math.max(0,Math.min(p.h||800,Math.round(q.y)))]};
+$('plan').addEventListener('pointerdown',e=>{const g=e.target.closest('g[data-n]');if(mode!=='place'){if(g)pick(+g.dataset.n);return}dn=pt(e);try{$('plan').setPointerCapture(e.pointerId)}catch(_){}});
+$('plan').addEventListener('pointermove',e=>{if(!dn)return;const q=pt(e);$('tmp')?.remove();$('svg').append(sv('line',{id:'tmp',x1:dn[0],y1:dn[1],x2:q[0],y2:q[1],stroke:'#00a651','stroke-width':4*scale}))});
+$('plan').addEventListener('pointercancel',()=>{dn=null;$('tmp')?.remove()});
+$('plan').addEventListener('pointerup',e=>{if(!dn)return;let a=dn,b=pt(e);dn=null;$('tmp')?.remove();const dx=Math.abs(a[0]-b[0]),dy=Math.abs(a[1]-b[1]),line=Math.hypot(dx,dy)>18*scale;
+  if(!line)b=a;else if(dy<dx*.09)b=[b[0],a[1]];else if(dx<dy*.09)b=[a[0],b[1]];
+  const p=P();snap();const n=Math.max(0,...p.items.map(i=>i.n))+1;p.items.push({n,label:!line?'높이':dx>=dy?'가로':'세로',p:[...a,...b]});if(sel===null)sel=n;save();draw()});
+
+/* 창 */
+const D=$('dlg');D.addEventListener('close',()=>{if(!D.open)D.replaceChildren()});
+function dlg(title,...k){if(D.open)D.close();D.replaceChildren(el('h2',{textContent:title}),...k);D.showModal()}
+const btn=(t,f,c='')=>el('button',{type:'button',textContent:t,className:c,onclick:f}),close=()=>D.close();
+function edit(i){const p=P(),o=el('input',{type:'checkbox',id:'e3',checked:!!i.out,style:'width:24px;min-height:24px;vertical-align:middle;margin-right:8px'}),tp=el('input',{type:'checkbox',id:'e4',checked:!!i.tape,style:'width:24px;min-height:24px;vertical-align:middle;margin-right:8px'}),l=el('input',{id:'e1',value:i.label||''}),s=el('input',{id:'e2',value:i.scan||'',inputMode:'numeric'});
+  dlg(`${i.n}번 편집`,el('label',{htmlFor:'e1',textContent:'이름'}),l,el('div',{className:'row'},...['가로','세로','높이','보 밑','개구부 폭','개구부 높이','벽 두께','기둥 폭'].map(t=>btn(t,()=>{if(guess(t))o.checked=tp.checked=true;l.value=(l.value.replace(/\s*(가로|세로|높이|보 밑|개구부 폭|개구부 높이|벽 두께|기둥 폭)$/,'')+' '+t).trim()}))),el('label',{htmlFor:'e2',textContent:'스캔에서 읽은 값 (mm, 없으면 비움)'}),s,
+   el('label',{htmlFor:'e3'},o,'튀어나온 물체 (기둥·보·배관·벽 두께, 올림)'),el('label',{htmlFor:'e4'},tp,'줄자로 재기 (맞은편 벽이 없어 레이저가 안 되는 곳)'),
+   ...(i.old?.length?[el('p',{textContent:'이전에 잰 값: '+i.old.map(f0).join(', ')})]:[]),
+   el('div',{className:'row'},btn('저장',()=>{snap();i.label=l.value.trim();tp.checked?i.tape=true:delete i.tape;o.checked?i.out=true:delete i.out;const v=parseFloat(s.value.replace(/,/g,''));v>0?i.scan=v:delete i.scan;save();close();draw()},'go'),btn('값만 지우기',()=>{snap();delete i.mm;delete i.src;delete i.at;sel=i.n;save();close();draw()}),btn('번호 삭제',()=>{snap();p.items=p.items.filter(x=>x!==i);p.sums=p.sums.filter(q=>q.total!==i.n&&!q.parts.includes(i.n));save();close();draw()})),el('p',{textContent:'번호를 지워도 다른 번호는 그대로입니다. 되돌리기로 복구됩니다.'}))}
+/* 레이저로 못 재는 번호는 줄자 차례. 누르면 입력칸이 열려 키보드 받아쓰기(마이크)나 숫자로 넣음 */
+$('man').onclick=()=>{const i=item(sel);if(!i)return;snap();if(i.tape)delete i.tape;else i.tape=true;save();draw();i.tape?$('say').focus():$('say').blur()};
+/* 말·글 읽기: "253", "9번 253", "구번 이백오십삼", "25.3센치", "7번 253 8번 1203". 모르는 말이 섞이면 넣지 않음 */
+const KD={영:0,공:0,일:1,이:2,삼:3,사:4,오:5,육:6,륙:6,칠:7,팔:8,구:9},KU={십:10,백:100,천:1000};
+function koNum(t){if(!/[십백천만]/.test(t))return[...t].map(c=>KD[c]).join('');let sum=0,part=0,d=null;for(const c of t){if(c in KD){if(d!==null)return'';d=KD[c]}else if(c in KU){part+=(d??1)*KU[c];d=null}else{sum+=((part+(d??0))||1)*10000;part=0;d=null}}return String(sum+part+(d??0))}
+function parseSay(txt){let t=txt.normalize('NFC').replace(/(\d),(?=\d{3}(?!\d))/g,'$1').replace(/입니다|이에요|예요|이요|이야/g,' ');
+  t=t.replace(/밀리미터|미리미터|밀리|미리|㎜|mm/gi,' Ⓜ ').replace(/센티미터|센치미터|센티|센치|㎝|cm/gi,' Ⓒ ').replace(/미터|(?<=[\d\s])m(?![a-z])/gi,' Ⓛ ').replace(/번/g,' N ');
+  t=t.replace(/([영공일이삼사오육륙칠팔구십백천만])\s+(?=[십백천만])/g,'$1').replace(/([십백천만])\s+(?=[일이삼사오육륙칠팔구])/g,'$1').replace(/(?<=[\d영공일이삼사오육륙칠팔구십백천만])\s*점\s*(?=[\d영공일이삼사오육륙칠팔구])/g,'.').replace(/[영공일이삼사오육륙칠팔구십백천만]+/g,k=>koNum(k)).replace(/N\s*(은|는|에|이|2(?=\s+\d))(?=\s)/g,'N ').replace(/[,\n]+/g,' ; ');
+  const k=t.trim().split(/\s+/).filter(Boolean),out=[];let to=null,bare=0;
+  for(let x=0;x<k.length;x++){if(k[x]===';'||k[x]==='.')continue;if(!/^\d+(\.\d+)?\.?$/.test(k[x]))return null;let v=k[x].replace(/\.$/,'');
+    if(k[x+1]==='N'){if(to!==null||/\./.test(v))return null;to=+v;x++;continue}
+    while(/^\d$/.test(k[x])&&/^\d$/.test(k[x+1]||'')&&k[x+2]!=='N'){v+=k[++x]}
+    v=+v;const u=k[x+1];if(u==='Ⓜ')x++;else if(u==='Ⓒ'){v*=10;x++}else if(u==='Ⓛ'){if(/^\d/.test(k[x+2]||'')&&k[x+3]!=='N')return null;v*=1000;x++}
+    v=Math.round(v*10)/10;if(to===null)bare++;out.push({n:to,v});to=null}
+  if(to!==null||!out.length)return null;if(bare>1&&out.some(o=>o.v<10))return null;
+  let c=sel;for(const o of out)if(o.n===null){if(c===null)return null;o.n=c;c=(P().items.find(i=>i.n>c&&!has(i)&&!i.skip&&!out.some(q=>q.n===i.n))||{}).n??null}
+  return out}
+const SB=$('say');let st=0,sLen=0,spoken=false;
+function sayCheck(){const t=SB.value.trim(),q=t?parseSay(t):null,b=$('sayp');b.className='';if(!t){b.textContent='';return null}
+  if(!q){b.textContent='숫자로 읽지 못했습니다. 예: 253 또는 9번 253';b.className='bad';return null}
+  const no=q.filter(o=>!item(o.n)),bad=q.filter(o=>!(o.v>=5&&o.v<60000)),dup=new Set(q.map(o=>o.n)).size<q.length;
+  b.textContent=q.map(o=>`${o.n}번 ${o.v}`).join(', ')+(no.length?` · ${no[0].n}번은 없는 번호입니다`:bad.length?' · 값이 이상합니다':dup?' · 같은 번호가 두 번 있습니다':q.some(o=>has(item(o.n)))?' · 이미 잰 번호를 바꿉니다. 넣기를 누르세요':q.length>1?' · 맞으면 넣기를 누르세요':'');
+  if(no.length||bad.length||dup){b.className='bad';return null}return q}
+function sayGo(){clearTimeout(st);const q=sayCheck();if(!q){if(SB.value.trim())beep(false);return}SB.value='';sLen=0;spoken=false;$('sayp').textContent='';
+  q.forEach((o,x)=>record(o.v,'줄자',o.n,x<q.length-1));if(q.length>1)last(q.map(o=>`${o.n}번 ${fr(item(o.n))}`).join(', ')+' 저장');
+  item(sel)?.tape?SB.focus():SB.blur()}
+SB.addEventListener('input',e=>{clearTimeout(st);const L=SB.value.length;if(!L)spoken=false;else if(L-sLen>=2)spoken=true;sLen=L;const q=sayCheck();
+  /* 받아쓰기로 들어온 값 하나, 빈 번호일 때만 1.5초 뒤 저절로 넣음. 손으로 치면 넣기나 완료를 눌러야 함 */
+  if(spoken&&!e.isComposing&&q&&q.length===1&&!has(item(q[0].n)))st=setTimeout(sayGo,1500)});
+/* 글자판이 올라오면 입력칸이 가려지지 않게 위쪽을 줄임 */
+SB.addEventListener('focus',()=>document.body.classList.add('typing'));SB.addEventListener('blur',()=>setTimeout(()=>{if(document.activeElement!==SB)document.body.classList.remove('typing')},250));
+$('sayb').addEventListener('pointerdown',e=>e.preventDefault());$('sayb').addEventListener('mousedown',e=>e.preventDefault());
+$('sayf').addEventListener('submit',e=>{e.preventDefault();sayGo()});
+$('sumb').onclick=()=>{const a=el('input',{id:'s1',placeholder:'예: 1+2'}),b=el('input',{id:'s2',placeholder:'예: 3',inputMode:'numeric'}),t=el('input',{id:'s3',value:P().tol,inputMode:'numeric'}),m=el('p');
+  dlg('합계 대조',el('p',{textContent:'나눠 잰 값의 합이 전체 길이와 맞는지 봅니다. 사이에 벽이 있으면 벽 두께도 번호로 넣어 더하세요.'}),el('label',{htmlFor:'s1',textContent:'더할 번호'}),a,el('label',{htmlFor:'s2',textContent:'전체 길이 번호'}),b,el('label',{htmlFor:'s3',textContent:'허용 차이 (mm)'}),t,m,el('div',{className:'row'},btn('추가',()=>{const q=(a.value.match(/\d+/g)||[]).map(Number),z=+b.value,tol=+t.value;if(q.length<2||new Set(q).size!==q.length||q.includes(z)||![...q,z].every(item)||!(tol>=0)){m.textContent='있는 번호인지, 겹치지 않는지 확인하세요.';return}snap();P().sums.push({parts:q,total:z});P().tol=tol;save();close();draw()},'go'),btn('허용 차이만 저장',()=>{if(!(+t.value>=0))return;snap();P().tol=+t.value;save();close();draw()}),btn('닫기',close)))};
+$('menu').onclick=()=>{const n=el('input',{id:'p1',placeholder:'예: 새 현장 1층'}),r=el('input',{id:'p2',value:P().name}),del=btn('이 현장 치수 삭제',()=>{if(!del.dataset.s){del.dataset.s=1;del.textContent='정말 삭제 (복구 안 됨)';return}const id=P().id;putImg(id,null);if(PRE.some(q=>q.project.id===id))(S.gone=S.gone||[]).push(id);S.projects=S.projects.filter(p=>p.id!==id);if(!S.projects.length)S.projects=[practice()];S.cur=S.projects[0].id;undo=[];sel=nextEmpty();save();close();draw()});
+  const un=el('select',{id:'p3'},...[[5,'5mm 단위'],[10,'10mm 단위'],[0,'1mm 단위']].map(([v,t])=>el('option',{value:v,textContent:t,selected:v===(P().unit??5)})));
+  un.onchange=()=>{P().unit=+un.value;save();draw()};
+  dlg('현장 설정',el('label',{htmlFor:'p3',textContent:'끝자리 정리'}),un,el('p',{textContent:'빈 공간은 내림, 튀어나온 물체는 올림입니다. 원래 잰 값은 함께 저장하고, 합계 대조도 원래 값으로 합니다.'}),el('label',{htmlFor:'p1',textContent:'새 현장'}),n,el('div',{className:'row'},btn('새로 만들기',()=>{if(!n.value.trim())return n.focus();const p={id:uid(),name:n.value.trim(),tol:10,sums:[],items:[],w:1200,h:800};S.projects.push(p);S.cur=p.id;S.prep=true;undo=[];sel=null;mode='place';last('');save();close();draw()},'go'),btn('네모 방으로 만들기',()=>{if(!n.value.trim())return n.focus();const p=room(uid(),n.value.trim());S.projects.push(p);S.cur=p.id;S.prep=false;undo=[];mode='measure';sel=nextEmpty();last('');save();close();draw()})),el('label',{htmlFor:'p2',textContent:'지금 현장 이름'}),r,el('div',{className:'row'},btn('이름 바꾸기',()=>{if(r.value.trim())P().name=r.value.trim();save();close();draw()}),del,btn('닫기',close)))};
+
+/* 결과 */
+const ruleText=()=>`${unit()}mm, 빈 공간 내림·돌출물 올림`;
+/* 이름으로 돌출물 짐작. 헷갈리면 빈 공간 */
+const guess=t=>/돌출/.test(t)||(/(기둥|배관|보|벽|닥트|덕트)\s*(폭|두께|춤|굵기|지름)/.test(t)&&!/사이|밑/.test(t));
+const stamp=()=>{const d=new Date(),z=x=>String(x).padStart(2,'0');return`${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+function result(){const p=P(),o=[`[${p.name}] 레이저 치수 ${stamp()} (mm, 끝자리 ${ruleText()}, 괄호 안은 원래 잰 값)`];for(const i of p.items)o.push(`${i.n}번 ${i.label||''} ${has(i)?`${fr(i)} (${i.src==='수동'?'줄자':i.src} ${f1(i.mm)}${i.out?', 돌출물 올림':''})`:'안 잼'}${off(i)?` ※${ref()} ${i.scan}, ${pct(i).toFixed(1)}% 차이`:''}`);for(const s of p.sums){const c=sumCheck(s);o.push(`합계 ${sumName(s)}: ${c.ready?`차이 ${f0(c.d)}mm ${c.bad?'※안 맞음':'맞음'}`:'덜 잼'}`)}if(p.room){const G=roomGeo(p);if(G.w&&G.d)o.push(`바닥 약 ${(G.w*G.d/1e6).toFixed(2)}㎡`)}return o.join('\n')}
+$('copy').onclick=async()=>{const t=result();try{await navigator.clipboard.writeText(t);last('결과를 복사했습니다. 대화창에 붙여 넣으세요')}catch(e){const a=el('textarea',{id:'c1',value:t,readOnly:true});dlg('결과',el('p',{textContent:'아래 글을 길게 눌러 전체 선택 후 복사하세요.'}),a,el('div',{className:'row'},btn('닫기',close)));a.select()}};
+function dl(name,type,txt){const u=URL.createObjectURL(new Blob([txt],{type}));const a=el('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+const csvq=x=>{let s=String(x??'');if(/^[=+\-@]/.test(s))s="'"+s;return/[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s};
+function parseList(t){const items=[],sums=[];for(const raw of t.split(/\n/)){const l=raw.trim();let m;if(!l)continue;
+  if(m=l.match(/^합계?\s*([\d+\s]+)=\s*(\d+)/)){sums.push({parts:m[1].match(/\d+/g).map(Number),total:+m[2]});continue}
+  if(m=l.match(/^(\d{1,3})\s*(?:번|[.)])?\s+(.+?)(?:\s+(\d{2,5}))?$/)){if(!items.some(i=>i.n===+m[1]))items.push({n:+m[1],label:m[2],...(guess(m[2])?{out:true}:{}),...(guess(m[2])||/줄자/.test(m[2])?{tape:true}:{}),...(m[3]?{scan:+m[3]}:{})})}}
+  return{items:items.sort((a,b)=>a.n-b.n),sums:sums.filter(s=>[...s.parts,s.total].every(n=>items.some(i=>i.n===n)))}}
+$('more').onclick=()=>{const t=el('textarea',{id:'i1',placeholder:'1 큰 홀 가로 4900\n2 작은 방 가로 3210\n3 전체 가로 8120\n합 1+2=3'}),m=el('p',{textContent:'한 줄에 번호, 이름, 스캔값(없어도 됨) 순서입니다. 이미 있는 번호는 이름과 스캔값만 바뀌고 잰 값은 그대로입니다.'});
+  dlg('가져오기·저장',el('label',{htmlFor:'i1',textContent:'번호 목록 붙여 넣기'}),t,m,el('div',{className:'row'},btn('목록 넣기',()=>{const q=parseList(t.value);if(!q.items.length){m.textContent='읽을 수 있는 줄이 없습니다. 예: 1 큰 홀 가로 4900';return}snap();const p=P();for(const i of q.items){const o=item(i.n);o?Object.assign(o,i):p.items.push(i)}p.items.sort((a,b)=>a.n-b.n);for(const s of q.sums)if(!p.sums.some(x=>x.total===s.total&&x.parts.join()===s.parts.join()))p.sums.push(s);sel=nextEmpty();save();close();draw()},'go'),btn('현장 파일 열기',()=>$('fjson').click())),
+   ...(inApp?[]:[el('div',{className:'row'},btn('엑셀용 CSV 저장',()=>dl(P().name+'_치수.csv','text/csv','\ufeff'+[['번호','이름','정리한 값','잰 값','방법','스캔값','차이%','잰 시각'],...P().items.map(i=>[i.n,i.label,has(i)?rnd(i):'',has(i)?f1(i.mm):'',i.src,i.scan,pct(i)?.toFixed(1),i.at?new Date(i.at).toLocaleString('ko-KR'):''])].map(r=>r.map(csvq).join(',')).join('\r\n'))),btn('현장 파일 저장',async()=>dl(P().name+'.json','application/json',JSON.stringify({type:'422laser',project:P(),img:await getImg(P().id)}))))]),el('div',{className:'row'},btn('닫기',close)))};
+$('fjson').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const file=JSON.parse(await f.text()),L=Array.isArray(file.list)?file.list:[file];if(file.type!=='422laser'||!L.length||!L.every(j=>Array.isArray(j.project?.items)))throw 0;let first=null;for(const j of L){const p=j.project;const num=x=>Number.isFinite(x);const q={id:uid(),name:String(p.name||'가져온 현장'),tol:num(p.tol)?p.tol:10,unit:[0,5,10].includes(p.unit)?p.unit:5,w:num(p.w)?p.w:1200,h:num(p.h)?p.h:800,items:p.items.filter(i=>num(i.n)).map(i=>({n:i.n,label:String(i.label||''),...(Array.isArray(i.p)&&i.p.length===4&&i.p.every(num)?{p:i.p}:{}),...(i.out===true?{out:true}:{}),...(i.tape===true?{tape:true}:{}),...(num(i.scan)?{scan:i.scan}:{}),...(num(i.mm)?{mm:i.mm,src:String(i.src||''),at:i.at}:{})}))};if(p.ref==='도면')q.ref='도면';if(p.room===true)q.room=true;q.sums=(p.sums||[]).filter(s=>Array.isArray(s.parts)&&[...s.parts,...(num(s.total)?[s.total]:[])].every(n=>q.items.some(i=>i.n===n))&&(num(s.total)||num(s.expect))).map(s=>({parts:s.parts,...Object.fromEntries(['total','expect','walls','tol'].filter(k=>num(s[k])).map(k=>[k,s[k]]))}));if(typeof j.img==='string'&&/^data:image\//.test(j.img))await putImg(q.id,j.img);S.projects.push(q);first=first||q.id}S.cur=first;S.prep=false;undo=[];sel=nextEmpty();save();close();last(`현장 ${L.length}개를 넣었습니다`);draw()}catch(_){last('이 화면에서 만든 현장 파일이 아닙니다',true);close()}};
+$('imgb').onclick=()=>$('fimg').click();
+$('fimg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const u=URL.createObjectURL(f),im=new Image();im.onload=async()=>{const k=Math.min(1,2000/Math.max(im.naturalWidth,im.naturalHeight)),c=el('canvas',{width:Math.round(im.naturalWidth*k),height:Math.round(im.naturalHeight*k)}),x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const p=P(),a=c.width/(p.w||1200),b=c.height/(p.h||800);for(const i of p.items)if(i.p)i.p=i.p.map((v,j)=>Math.round(v*(j%2?b:a)));p.w=c.width;p.h=c.height;undo=[];await putImg(p.id,c.toDataURL('image/jpeg',.85));save();draw()};im.onerror=()=>last('이미지를 열 수 없습니다. JPG나 PNG로 넣으세요',true);im.src=u};
+
+/* 단추 */
+$('kind').onclick=()=>{const i=item(sel);if(!i)return;snap();i.out?delete i.out:i.out=true;save();draw()};
+$('prep').onclick=()=>{S.prep=!S.prep;mode='measure';save();draw()};
+$('proj').onchange=e=>{SB.value='';clearTimeout(st);$('sayp').textContent='';S.cur=e.target.value;undo=[];mode='measure';sel=nextEmpty();last('');save();draw()};
+$('mode').onclick=()=>{mode=mode==='place'?'measure':'place';if(mode==='measure'&&sel===null)sel=nextEmpty();draw()};
+$('undo').onclick=()=>{const u=undo.pop();if(!u)return;Object.assign(P(),JSON.parse(u[1]));sel=u[2];last('되돌렸습니다');save();draw()};
+$('skip').onclick=()=>{const i=item(sel);if(!i)return;snap();if(!has(i))i.skip=true;sel=nextEmpty(i.n);save();draw();const n=item(sel);if(n)say(`${n.n}번 ${n.label}`)};
+$('snd').onclick=()=>{S.sound=!S.sound;if(!S.sound&&window.speechSynthesis)speechSynthesis.cancel();save();draw()};
+let si=0;$('sim').onclick=()=>{if(P().id!=='practice')return;const i=item(sel);if(i?.tape)return last('줄자 차례입니다. 아래 칸에 숫자를 넣으세요',true);record(i&&SIM[i.n-1]||SIM[si++%6],'연습')};
+
+/* 블루투스 */
+const B={dev:null,chr:null,want:false,cnt:null,t:0,par:makeParser(),q:Promise.resolve(),keep:0};
+function btState(t,c){$('bt').textContent=t;$('bt').className=c}
+function onPacket(e){const v=e.target.value;for(const f of B.par.feed(new Uint8Array(v.buffer,v.byteOffset,v.byteLength))){
+  if(f.kind===6){const now=Date.now();if(f.counter===B.cnt&&now-B.t<1500)continue;B.cnt=f.counter;B.t=now;if(D.open){beep(false);last('창이 열려 있어 레이저 값을 저장하지 않았습니다. 닫고 다시 재세요',true);continue}
+    if(item(sel)?.tape||SB.value.trim()){beep(false);last(item(sel)?.tape?`${sel}번은 줄자 차례라 레이저 값 ${f0(f.m*1000)}은 넣지 않았습니다`:`입력칸에 적던 값이 있어 레이저 값 ${f0(f.m*1000)}은 넣지 않았습니다`,true);say(item(sel)?.tape?'줄자 차례입니다':'입력칸을 먼저 비우세요');continue}
+    if(P().id==='practice')record(f.m*1000,'레이저 시험');else record(f.m*1000,'레이저')}
+  else if(f.kind===0xFE){beep(false);last('레이저가 재지 못했습니다. 같은 번호를 다시 재세요',true);say('측정 실패. 다시 재세요')}}}
+const send=a=>B.q=B.q.catch(()=>{}).then(()=>B.chr.writeValueWithResponse?B.chr.writeValueWithResponse(a):B.chr.writeValue(a));
+async function attach(){const g=await B.dev.gatt.connect(),s=await g.getPrimaryService(SVC),c=await s.getCharacteristic(CHR);if(B.chr!==c){B.chr?.removeEventListener('characteristicvaluechanged',onPacket);c.addEventListener('characteristicvaluechanged',onPacket)}B.chr=c;B.par.reset();B.cnt=null;await c.startNotifications();await send(SYNC);
+  clearInterval(B.keep);B.keep=setInterval(()=>send(SYNC).catch(()=>{}),120000);btState('레이저 연결됨','on');last('연결됐습니다. 줄자가 뒷면 기준인지 확인하고 재세요');try{await navigator.wakeLock?.request('screen')}catch(e){}}
+async function lost(){clearInterval(B.keep);if(!B.want)return btState('레이저 연결','go');beep(false);for(let i=0;i<4&&B.want;i++){btState('다시 연결 중','');last('레이저 연결이 끊겨 다시 연결하는 중입니다',true);await new Promise(r=>setTimeout(r,800*(i+1)));try{await attach();say('다시 연결됐습니다');return}catch(e){}}B.want=false;btState('레이저 연결','go');last('연결이 끊겼습니다. 레이저 연결을 누르세요',true);say('레이저 연결이 끊겼습니다')}
+$('bt').onclick=async()=>{if(B.want){B.want=false;try{B.dev.gatt.disconnect()}catch(e){}clearInterval(B.keep);btState('레이저 연결','go');last('연결을 끊었습니다');return}
+  const no=()=>dlg('여기서는 블루투스가 안 됩니다',el('p',{textContent:'아이패드와 아이폰은 Bluefy 앱에서, PC와 안드로이드는 크롬에서 이 화면을 열어야 레이저가 연결됩니다. 이 미리보기에서는 연습 측정과 직접 입력만 됩니다.'}),el('div',{className:'row'},btn('닫기',close)));if(!navigator.bluetooth)return no();
+  try{btState('찾는 중','');say('');B.dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]}]});B.dev.addEventListener('gattserverdisconnected',lost);await attach();B.want=true}
+  catch(e){btState('레이저 연결','go');B.want=false;try{B.dev?.gatt.disconnect()}catch(_){}if(e.name==='SecurityError')no();else if(e.name==='NotFoundError')last('줄자를 고르지 않았거나 찾지 못했습니다. 보쉬 앱을 닫고 다시 누르세요',true);else last('연결 실패: '+(e.message||e.name)+' · 보쉬 앱을 닫고 다시 누르세요',true)}};
+sel=nextEmpty();draw();
+window.__t={parseSay,crc8,makeParser,parseList,result};
+}
+</script></body></html>
